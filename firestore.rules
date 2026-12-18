@@ -1,0 +1,111 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function memberPath() {
+      return /databases/$(database)/documents/office_members/$(request.auth.uid);
+    }
+
+    function memberDoc() {
+      return get(memberPath()).data;
+    }
+
+    function isActiveMember() {
+      return isSignedIn()
+        && exists(memberPath())
+        && memberDoc().isActive == true;
+    }
+
+    function isManager() {
+      return isActiveMember()
+        && (memberDoc().role == 'manager' || memberDoc().role == 'admin');
+    }
+
+    function isValidVenue(data) {
+      return data.keys().hasOnly(['name', 'capacity', 'defaultRate', 'isActive'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 150
+        && data.capacity is int && data.capacity >= 1 && data.capacity <= 100000
+        && data.defaultRate is number && data.defaultRate >= 0 && data.defaultRate <= 100000000
+        && data.isActive is bool;
+    }
+
+    function isValidEventFields(data) {
+      return data.keys().hasOnly([
+          'venueId', 'venueName', 'title', 'organizer', 'contactInfo',
+          'category', 'status', 'paymentStatus', 'amountDue', 'amountPaid',
+          'orNumber', 'paymentDate', 'startTime', 'endTime', 'notes',
+          'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.venueId is string && data.venueId.size() >= 1 && data.venueId.size() <= 100
+        && data.venueName is string && data.venueName.size() >= 1 && data.venueName.size() <= 150
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.organizer is string && data.organizer.size() >= 1 && data.organizer.size() <= 200
+        && data.contactInfo is string && data.contactInfo.size() <= 200
+        && data.category in ['government', 'private']
+        && data.status in ['tentative', 'confirmed', 'cancelled']
+        && data.paymentStatus in ['exempt', 'unpaid', 'partial', 'paid', 'waived']
+        && data.amountDue is number && data.amountDue >= 0 && data.amountDue <= 100000000
+        && data.amountPaid is number && data.amountPaid >= 0 && data.amountPaid <= 100000000
+        && (data.orNumber == null || (data.orNumber is string && data.orNumber.size() <= 100))
+        && (data.paymentDate == null || data.paymentDate is timestamp)
+        && data.startTime is timestamp
+        && data.endTime is timestamp
+        && data.endTime > data.startTime
+        && data.notes is string && data.notes.size() <= 2000
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /office_members/{userId} {
+      allow read: if isActiveMember();
+      allow write: if false; // Manage the 10 CGSO staff members in Firebase Console/MCP only
+    }
+
+    match /venues/{venueId} {
+      allow read: if isActiveMember();
+      allow create, update: if isManager() && isValidVenue(request.resource.data);
+      allow delete: if isManager();
+    }
+
+    match /events/{eventId} {
+      allow read: if isActiveMember();
+      allow create: if isManager()
+        && isValidEventFields(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid;
+      allow update: if isManager()
+        && isValidEventFields(request.resource.data)
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isManager();
+    }
+
+    function isValidAppConfig(data) {
+      return data.keys().hasOnly([
+          'latestVersionCode', 'latestVersionName', 'apkUrl',
+          'releaseNotes', 'forceUpdate', 'updatedAt'
+        ])
+        && data.latestVersionCode is int && data.latestVersionCode >= 1 && data.latestVersionCode <= 1000000
+        && data.latestVersionName is string && data.latestVersionName.size() >= 1 && data.latestVersionName.size() <= 40
+        && data.apkUrl is string && data.apkUrl.size() >= 10 && data.apkUrl.size() <= 1000
+        && data.apkUrl.matches('^https://.*')
+        && data.releaseNotes is string && data.releaseNotes.size() <= 2000
+        && data.forceUpdate is bool
+        && data.updatedAt is timestamp;
+    }
+
+    match /app_config/{docId} {
+      allow read: if isActiveMember();
+      allow create, update: if isManager() && isValidAppConfig(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Deny all other paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

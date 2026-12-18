@@ -1,0 +1,34 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Secrets, Firebase configs, and signing keys (never commit to GitHub)
+app/google-services.json
+keystore/
+keystore.properties
+*.jks
+*.keystore
+*firebase-adminsdk*.json
+*service-account*.json
+firebase-debug.log
+
+# Local caches & one-time setup scripts
+.kotlin/
+setup-firebase.ps1
+setup-github-release.ps1
+publish-to-github.ps1
+apply-cgso-logo.ps1
+distribute-update.ps1
+

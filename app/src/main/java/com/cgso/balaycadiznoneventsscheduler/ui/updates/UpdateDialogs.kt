@@ -58,11 +58,11 @@ fun InAppUpdateDialog(
     val scope = rememberCoroutineScope()
     val statusColors = LocalStatusColors.current
 
-    var isDownloading by remember { mutableStateOf(false) }
-    var progress by remember { mutableStateOf<Float?>(null) }
-    var downloadedApk by remember { mutableStateOf<File?>(null) }
+    var isDownloading by remember(updateInfo.latestVersionCode, updateInfo.apkUrl) { mutableStateOf(false) }
+    var progress by remember(updateInfo.latestVersionCode, updateInfo.apkUrl) { mutableStateOf<Float?>(null) }
+    var downloadedApk by remember(updateInfo.latestVersionCode, updateInfo.apkUrl) { mutableStateOf<File?>(null) }
     var needsInstallPermission by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var errorMessage by remember(updateInfo.latestVersionCode, updateInfo.apkUrl) { mutableStateOf<String?>(null) }
 
     fun triggerInstall(apkFile: File) {
         if (!ApkDownloaderInstaller.canRequestPackageInstalls(context)) {
@@ -127,19 +127,22 @@ fun InAppUpdateDialog(
                     )
                 }
 
-                if (updateInfo.forceUpdate) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "A new version of Balay Cadiznon is required to continue using the app.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = if (updateInfo.forceUpdate) {
+                        "A new version of Balay Cadiznon Events Scheduler has been released and is required to continue."
+                    } else {
+                        "A new version of Balay Cadiznon Events Scheduler has been released."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
 
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "Installed: v$installedVersionName (build $installedVersionCode) -> New: v${updateInfo.latestVersionName} (build ${updateInfo.latestVersionCode})",
+                    text = "Current: v$installedVersionName  ->  Latest: v${updateInfo.latestVersionName}",
                     style = MaterialTheme.typography.bodySmall,
                     color = statusColors.mutedText
                 )
@@ -261,6 +264,7 @@ fun InAppUpdateDialog(
                                     val result = ApkDownloaderInstaller.downloadApk(
                                         context = context,
                                         apkUrl = updateInfo.apkUrl,
+                                        versionCode = updateInfo.latestVersionCode,
                                         onProgress = { pct -> progress = pct }
                                     )
                                     isDownloading = false

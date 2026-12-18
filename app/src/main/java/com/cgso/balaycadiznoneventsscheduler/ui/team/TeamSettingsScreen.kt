@@ -284,7 +284,7 @@ fun TeamSettingsScreen(
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "Installed: v$installedVersionName (build $installedVersionCode)",
+                                text = "Installed: v$installedVersionName",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = statusColors.mutedText
                             )

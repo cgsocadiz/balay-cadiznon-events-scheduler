@@ -48,6 +48,7 @@ object ApkDownloaderInstaller {
     suspend fun downloadApk(
         context: Context,
         apkUrl: String,
+        versionCode: Long = 0L,
         onProgress: (Float?) -> Unit
     ): Result<File> = withContext(Dispatchers.IO) {
         if (!apkUrl.startsWith("https://", ignoreCase = true)) {
@@ -56,9 +57,10 @@ object ApkDownloaderInstaller {
 
         try {
             val updatesDir = File(context.cacheDir, UPDATES_DIR).apply { mkdirs() }
-            val tempFile = File(updatesDir, "$APK_FILENAME.tmp")
-            val finalFile = File(updatesDir, APK_FILENAME)
-            if (tempFile.exists()) tempFile.delete()
+            updatesDir.listFiles()?.forEach { it.deleteRecursively() }
+            val targetName = if (versionCode > 0L) "balay-cadiznon-v$versionCode.apk" else APK_FILENAME
+            val tempFile = File(updatesDir, "$targetName.tmp")
+            val finalFile = File(updatesDir, targetName)
 
             val connection = openFollowingRedirects(apkUrl)
             try {

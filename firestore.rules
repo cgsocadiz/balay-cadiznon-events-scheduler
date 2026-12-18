@@ -60,8 +60,12 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isAdmin() {
+      return isActiveMember() && memberDoc().role == 'admin';
+    }
+
     match /office_members/{userId} {
-      allow read: if isActiveMember();
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
       allow write: if false; // Manage the 10 CGSO staff members in Firebase Console/MCP only
     }
 

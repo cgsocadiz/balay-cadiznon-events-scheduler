@@ -1,5 +1,11 @@
 package com.cgso.balaycadiznoneventsscheduler.ui.navigation
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -218,7 +224,63 @@ fun MainAppScaffold(
                 NavHost(
                     navController = navController,
                     startDestination = Routes.SCHEDULE,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    enterTransition = {
+                        val fromTab = TopDestination.entries.indexOfFirst { it.route == initialState.destination.route }
+                        val toTab = TopDestination.entries.indexOfFirst { it.route == targetState.destination.route }
+                        if (fromTab >= 0 && toTab >= 0) {
+                            val forward = toTab >= fromTab
+                            fadeIn(tween(180, easing = FastOutSlowInEasing)) +
+                                slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { width ->
+                                    if (forward) width / 16 else -width / 16
+                                }
+                        } else {
+                            fadeIn(tween(200, easing = FastOutSlowInEasing)) +
+                                slideInHorizontally(tween(220, easing = FastOutSlowInEasing)) { width -> width / 8 }
+                        }
+                    },
+                    exitTransition = {
+                        val fromTab = TopDestination.entries.indexOfFirst { it.route == initialState.destination.route }
+                        val toTab = TopDestination.entries.indexOfFirst { it.route == targetState.destination.route }
+                        if (fromTab >= 0 && toTab >= 0) {
+                            val forward = toTab >= fromTab
+                            fadeOut(tween(130, easing = FastOutSlowInEasing)) +
+                                slideOutHorizontally(tween(180, easing = FastOutSlowInEasing)) { width ->
+                                    if (forward) -width / 16 else width / 16
+                                }
+                        } else {
+                            fadeOut(tween(140, easing = FastOutSlowInEasing)) +
+                                slideOutHorizontally(tween(180, easing = FastOutSlowInEasing)) { width -> -width / 12 }
+                        }
+                    },
+                    popEnterTransition = {
+                        val fromTab = TopDestination.entries.indexOfFirst { it.route == initialState.destination.route }
+                        val toTab = TopDestination.entries.indexOfFirst { it.route == targetState.destination.route }
+                        if (fromTab >= 0 && toTab >= 0) {
+                            val forward = toTab >= fromTab
+                            fadeIn(tween(180, easing = FastOutSlowInEasing)) +
+                                slideInHorizontally(tween(200, easing = FastOutSlowInEasing)) { width ->
+                                    if (forward) width / 16 else -width / 16
+                                }
+                        } else {
+                            fadeIn(tween(200, easing = FastOutSlowInEasing)) +
+                                slideInHorizontally(tween(220, easing = FastOutSlowInEasing)) { width -> -width / 12 }
+                        }
+                    },
+                    popExitTransition = {
+                        val fromTab = TopDestination.entries.indexOfFirst { it.route == initialState.destination.route }
+                        val toTab = TopDestination.entries.indexOfFirst { it.route == targetState.destination.route }
+                        if (fromTab >= 0 && toTab >= 0) {
+                            val forward = toTab >= fromTab
+                            fadeOut(tween(130, easing = FastOutSlowInEasing)) +
+                                slideOutHorizontally(tween(180, easing = FastOutSlowInEasing)) { width ->
+                                    if (forward) -width / 16 else width / 16
+                                }
+                        } else {
+                            fadeOut(tween(140, easing = FastOutSlowInEasing)) +
+                                slideOutHorizontally(tween(180, easing = FastOutSlowInEasing)) { width -> width / 8 }
+                        }
+                    }
                 ) {
                     composable(Routes.SCHEDULE) {
                         ScheduleScreen(
@@ -231,7 +293,8 @@ fun MainAppScaffold(
                             onSelectCategoryFilter = scheduleViewModel::onSelectCategoryFilter,
                             onSelectStatusFilter = scheduleViewModel::onSelectStatusFilter,
                             onEventClick = { eventId -> navController.navigate(Routes.detail(eventId)) },
-                            onCreateEventClick = { navController.navigate(Routes.EVENT_CREATE) }
+                            onCreateEventClick = { navController.navigate(Routes.EVENT_CREATE) },
+                            onRetry = scheduleViewModel::retryLoadEvents
                         )
                     }
 

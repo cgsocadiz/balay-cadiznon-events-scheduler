@@ -323,59 +323,61 @@ fun TeamSettingsScreen(
                 }
             }
 
-            // CGSO Team Directory
-            item {
-                Text(
-                    text = "CGSO Office Team (${officeMembers.size})",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = statusColors.mutedText
-                )
-            }
-
-            if (officeMembers.isEmpty()) {
+            // CGSO Team Directory (Admin-only)
+            if (currentMember.isAdmin) {
                 item {
-                    SaaSCard {
-                        Text(
-                            text = "Authorized staff accounts are managed in Firebase Console under the office_members collection.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = statusColors.mutedText
-                        )
-                    }
+                    Text(
+                        text = "CGSO Office Team (${officeMembers.size})",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = statusColors.mutedText
+                    )
                 }
-            } else {
-                items(officeMembers, key = { it.uid }) { member ->
-                    SaaSCard(contentPadding = 12) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surfaceVariant),
-                                contentAlignment = Alignment.Center
+
+                if (officeMembers.isEmpty()) {
+                    item {
+                        SaaSCard {
+                            Text(
+                                text = "Authorized staff accounts are managed in Firebase Console under the office_members collection.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = statusColors.mutedText
+                            )
+                        }
+                    }
+                } else {
+                    items(officeMembers, key = { it.uid }) { member ->
+                        SaaSCard(contentPadding = 12) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = member.initials,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = member.initials,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = member.fullName,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = member.email,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = statusColors.mutedText
+                                    )
+                                }
+                                MemberRoleBadge(role = member.role)
                             }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = member.fullName,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = member.email,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = statusColors.mutedText
-                                )
-                            }
-                            MemberRoleBadge(role = member.role)
                         }
                     }
                 }

@@ -69,6 +69,7 @@ fun ScheduleScreen(
     onSelectStatusFilter: (EventStatus?) -> Unit,
     onEventClick: (String) -> Unit,
     onCreateEventClick: () -> Unit,
+    onRetry: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(
@@ -122,7 +123,8 @@ fun ScheduleScreen(
                         uiState = uiState,
                         canManage = currentMember.canManage,
                         onEventClick = onEventClick,
-                        onCreateEventClick = onCreateEventClick
+                        onCreateEventClick = onCreateEventClick,
+                        onRetry = onRetry
                     )
                 }
             }
@@ -169,7 +171,8 @@ fun ScheduleScreen(
                     uiState = uiState,
                     canManage = currentMember.canManage,
                     onEventClick = onEventClick,
-                    onCreateEventClick = onCreateEventClick
+                    onCreateEventClick = onCreateEventClick,
+                    onRetry = onRetry
                 )
             }
         }
@@ -180,7 +183,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.scheduleEventListItem
     uiState: ScheduleUiState,
     canManage: Boolean,
     onEventClick: (String) -> Unit,
-    onCreateEventClick: () -> Unit
+    onCreateEventClick: () -> Unit,
+    onRetry: () -> Unit
 ) {
     if (uiState.isLoading) {
         item {
@@ -203,14 +207,27 @@ private fun androidx.compose.foundation.lazy.LazyListScope.scheduleEventListItem
                 color = MaterialTheme.colorScheme.errorContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(
-                    text = uiState.errorMessage,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.padding(14.dp)
-                )
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = uiState.errorMessage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = onRetry) {
+                        Text(
+                            text = "Retry",
+                            color = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                    }
+                }
             }
         }
+        return
     }
 
     val filtered = uiState.filteredScheduleEvents

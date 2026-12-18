@@ -43,7 +43,7 @@ class AuthViewModel(
                     )
                 }
 
-                if (session is AuthSessionState.Authenticated) {
+                if (session is AuthSessionState.Authenticated && session.member.isAdmin) {
                     startObservingOfficeMembers()
                 } else {
                     membersJob?.cancel()
@@ -119,12 +119,15 @@ class AuthViewModel(
     }
 
     fun signOut() {
+        membersJob?.cancel()
+        membersJob = null
         authRepository.signOut()
         _uiState.update {
             it.copy(
                 password = "",
                 errorMessage = null,
-                isSubmitting = false
+                isSubmitting = false,
+                officeMembers = emptyList()
             )
         }
     }

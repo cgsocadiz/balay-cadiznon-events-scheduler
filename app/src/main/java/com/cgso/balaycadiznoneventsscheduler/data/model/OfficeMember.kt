@@ -26,6 +26,9 @@ data class OfficeMember(
     val canManage: Boolean
         get() = isActive && role.canManage
 
+    val isAdmin: Boolean
+        get() = isActive && role == MemberRole.ADMIN
+
     val initials: String
         get() {
             val parts = fullName.trim().split(Regex("\\s+")).filter { it.isNotBlank() }

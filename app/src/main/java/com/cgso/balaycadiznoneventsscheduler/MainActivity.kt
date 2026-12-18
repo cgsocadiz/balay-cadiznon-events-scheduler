@@ -5,6 +5,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -23,7 +29,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cgso.balaycadiznoneventsscheduler.data.repository.AuthSessionState
 import com.cgso.balaycadiznoneventsscheduler.ui.auth.AccessRestrictedScreen
@@ -107,64 +116,98 @@ private fun BalayCadiznonRoot(container: AppContainer) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
-    when (val session = authUiState.sessionState) {
-        AuthSessionState.FirebaseNotConfigured -> {
-            FirebaseSetupPendingScreen()
-        }
-
-        AuthSessionState.Loading -> {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(strokeWidth = 2.5.dp)
+    AnimatedContent(
+        targetState = authUiState.sessionState,
+        transitionSpec = {
+            fadeIn(tween(220, easing = FastOutSlowInEasing)) togetherWith
+                fadeOut(tween(150, easing = FastOutSlowInEasing))
+        },
+        contentKey = { state ->
+            when (state) {
+                is AuthSessionState.Authenticated -> "auth_${state.member.uid}"
+                is AuthSessionState.UnauthorizedMember -> "unauth_${state.email}"
+                AuthSessionState.FirebaseNotConfigured -> "unconfigured"
+                AuthSessionState.Loading -> "loading"
+                AuthSessionState.Unauthenticated -> "login"
             }
-        }
+        },
+        label = "rootSessionTransition"
+    ) { session ->
+        when (session) {
+            AuthSessionState.FirebaseNotConfigured -> {
+                FirebaseSetupPendingScreen()
+            }
 
-        AuthSessionState.Unauthenticated -> {
-            LoginScreen(
-                email = authUiState.email,
-                password = authUiState.password,
-                isSubmitting = authUiState.isSubmitting,
-                errorMessage = authUiState.errorMessage,
-                onEmailChange = authViewModel::onEmailChange,
-                onPasswordChange = authViewModel::onPasswordChange,
-                onSignIn = authViewModel::signIn,
-                onGoogleSignIn = {
-                    coroutineScope.launch {
-                        when (val result = GoogleSignInHelper.requestGoogleIdToken(context)) {
-                            is GoogleSignInResult.Success -> authViewModel.signInWithGoogleIdToken(result.idToken)
-                            GoogleSignInResult.Cancelled -> Unit
-                            is GoogleSignInResult.Failure -> authViewModel.onGoogleSignInError(result.message)
+            AuthSessionState.Loading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(strokeWidth = 2.5.dp)
+                }
+            }
+
+            AuthSessionState.Unauthenticated -> {
+                LoginScreen(
+                    email = authUiState.email,
+                    password = authUiState.password,
+                    isSubmitting = authUiState.isSubmitting,
+                    errorMessage = authUiState.errorMessage,
+                    onEmailChange = authViewModel::onEmailChange,
+                    onPasswordChange = authViewModel::onPasswordChange,
+                    onSignIn = authViewModel::signIn,
+                    onGoogleSignIn = {
+                        coroutineScope.launch {
+                            when (val result = GoogleSignInHelper.requestGoogleIdToken(context)) {
+                                is GoogleSignInResult.Success -> authViewModel.signInWithGoogleIdToken(result.idToken)
+                                GoogleSignInResult.Cancelled -> Unit
+                                is GoogleSignInResult.Failure -> authViewModel.onGoogleSignInError(result.message)
+                            }
                         }
                     }
-                }
-            )
-        }
-
-        is AuthSessionState.UnauthorizedMember -> {
-            AccessRestrictedScreen(
-                email = session.email,
-                onSignOut = authViewModel::signOut
-            )
-        }
-
-        is AuthSessionState.Authenticated -> {
-            val scheduleViewModel: ScheduleViewModel = viewModel(
-                factory = ScheduleViewModel.Factory(
-                    eventRepository = container.eventRepository,
-                    venueRepository = container.venueRepository,
-                    appUpdateRepository = container.appUpdateRepository
                 )
-            )
-            MainAppScaffold(
-                currentMember = session.member,
-                officeMembers = authUiState.officeMembers,
-                scheduleViewModel = scheduleViewModel,
-                onSignOut = authViewModel::signOut
-            )
+            }
+
+            is AuthSessionState.UnauthorizedMember -> {
+                AccessRestrictedScreen(
+                    email = session.email,
+                    onSignOut = authViewModel::signOut
+                )
+            }
+
+            is AuthSessionState.Authenticated -> {
+                // Scope ScheduleViewModel strictly to the active user session so signing out
+                // cleanly cancels Firestore listeners and the next user never inherits stale errors.
+                val sessionStoreOwner = remember(session.member.uid) {
+                    object : ViewModelStoreOwner {
+                        override val viewModelStore: ViewModelStore = ViewModelStore()
+                    }
+                }
+                DisposableEffect(sessionStoreOwner) {
+                    onDispose {
+                        sessionStoreOwner.viewModelStore.clear()
+                    }
+                }
+
+                CompositionLocalProvider(LocalViewModelStoreOwner provides sessionStoreOwner) {
+                    val scheduleViewModel: ScheduleViewModel = viewModel(
+                        key = "schedule_${session.member.uid}",
+                        factory = ScheduleViewModel.Factory(
+                            eventRepository = container.eventRepository,
+                            venueRepository = container.venueRepository,
+                            appUpdateRepository = container.appUpdateRepository
+                        )
+                    )
+                    MainAppScaffold(
+                        currentMember = session.member,
+                        officeMembers = authUiState.officeMembers,
+                        scheduleViewModel = scheduleViewModel,
+                        onSignOut = authViewModel::signOut
+                    )
+                }
+            }
         }
     }
 }

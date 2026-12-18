@@ -13,6 +13,9 @@ import com.cgso.balaycadiznoneventsscheduler.data.repository.AppUpdateRepository
 import com.cgso.balaycadiznoneventsscheduler.data.repository.EventRepository
 import com.cgso.balaycadiznoneventsscheduler.data.repository.VenueRepository
 import com.google.firebase.Timestamp
+import com.google.firebase.firestore.FirebaseFirestoreException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -122,27 +125,10 @@ class ScheduleViewModel(
     private val _uiState = MutableStateFlow(ScheduleUiState())
     val uiState: StateFlow<ScheduleUiState> = _uiState.asStateFlow()
 
+    private var eventsJob: Job? = null
+
     init {
-        viewModelScope.launch {
-            eventRepository.observeEvents().collect { result ->
-                result.onSuccess { events ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            events = events,
-                            errorMessage = null
-                        )
-                    }
-                }.onFailure { error ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            errorMessage = error.localizedMessage ?: "Failed to load events."
-                        )
-                    }
-                }
-            }
-        }
+        subscribeToEvents(autoRetryOnPermissionDenied = true)
 
         viewModelScope.launch {
             venueRepository.observeVenues().collect { venues ->
@@ -153,6 +139,54 @@ class ScheduleViewModel(
         viewModelScope.launch {
             appUpdateRepository.observeLatestRelease().collect { release ->
                 _uiState.update { it.copy(latestRelease = release) }
+            }
+        }
+    }
+
+    fun retryLoadEvents() {
+        subscribeToEvents(autoRetryOnPermissionDenied = false)
+    }
+
+    private fun subscribeToEvents(autoRetryOnPermissionDenied: Boolean) {
+        eventsJob?.cancel()
+        eventsJob = viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            var retriedPermission = !autoRetryOnPermissionDenied
+
+            while (true) {
+                var shouldRetry = false
+                eventRepository.observeEvents().collect { result ->
+                    result.onSuccess { events ->
+                        retriedPermission = true
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                events = events,
+                                errorMessage = null
+                            )
+                        }
+                    }.onFailure { error ->
+                        val isPermissionDenied = (error as? FirebaseFirestoreException)?.code ==
+                            FirebaseFirestoreException.Code.PERMISSION_DENIED
+                        if (isPermissionDenied && !retriedPermission) {
+                            retriedPermission = true
+                            shouldRetry = true
+                        } else {
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    errorMessage = if (isPermissionDenied) {
+                                        "Permission denied reading schedules. Make sure your account is active in office_members and Firestore rules are published."
+                                    } else {
+                                        error.localizedMessage ?: "Failed to load events."
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+                if (!shouldRetry) break
+                delay(900L)
             }
         }
     }

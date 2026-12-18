@@ -1,6 +1,9 @@
 package com.cgso.balaycadiznoneventsscheduler.ui.components
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -57,7 +61,11 @@ fun ThemeToggleButton(
         border = BorderStroke(1.dp, LocalStatusColors.current.cardBorder)
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Crossfade(targetState = controller.isDark, label = "themeIcon") { dark ->
+            Crossfade(
+                targetState = controller.isDark,
+                animationSpec = tween(180, easing = FastOutSlowInEasing),
+                label = "themeIcon"
+            ) { dark ->
                 Icon(
                     imageVector = if (dark) AppIcons.Sun else AppIcons.Moon,
                     contentDescription = null,
@@ -112,12 +120,20 @@ private fun ThemeSegment(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val containerColor = if (selected) MaterialTheme.colorScheme.surface else Color.Transparent
-    val contentColor = if (selected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.surface else Color.Transparent,
+        animationSpec = tween(180, easing = FastOutSlowInEasing),
+        label = "themeSegmentBg"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        animationSpec = tween(180, easing = FastOutSlowInEasing),
+        label = "themeSegmentFg"
+    )
 
     Surface(
         onClick = onClick,

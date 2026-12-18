@@ -216,4 +216,45 @@ object AppIcons {
             }
         }
     }
+
+    val Sun: ImageVector by lazy {
+        icon("Sun") {
+            path(stroke = stroke, strokeLineWidth = 1.9f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(12f, 16f)
+                arcTo(4f, 4f, 0f, true, true, 12.01f, 16f)
+                moveTo(12f, 2f); verticalLineTo(4f)
+                moveTo(12f, 20f); verticalLineTo(22f)
+                moveTo(4.93f, 4.93f); lineTo(6.34f, 6.34f)
+                moveTo(17.66f, 17.66f); lineTo(19.07f, 19.07f)
+                moveTo(2f, 12f); horizontalLineTo(4f)
+                moveTo(20f, 12f); horizontalLineTo(22f)
+                moveTo(4.93f, 19.07f); lineTo(6.34f, 17.66f)
+                moveTo(17.66f, 6.34f); lineTo(19.07f, 4.93f)
+            }
+        }
+    }
+
+    val Moon: ImageVector by lazy {
+        icon("Moon") {
+            path(stroke = stroke, strokeLineWidth = 1.9f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(21f, 12.8f)
+                arcTo(9f, 9f, 0f, true, true, 11.2f, 3f)
+                arcTo(7f, 7f, 0f, false, false, 21f, 12.8f)
+                close()
+            }
+        }
+    }
+
+    val Phone: ImageVector by lazy {
+        icon("Phone") {
+            path(stroke = stroke, strokeLineWidth = 1.9f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(8f, 2f); horizontalLineTo(16f)
+                quadTo(18f, 2f, 18f, 4f); verticalLineTo(20f)
+                quadTo(18f, 22f, 16f, 22f); horizontalLineTo(8f)
+                quadTo(6f, 22f, 6f, 20f); verticalLineTo(4f)
+                quadTo(6f, 2f, 8f, 2f); close()
+                moveTo(11f, 18f); horizontalLineTo(13f)
+            }
+        }
+    }
 }

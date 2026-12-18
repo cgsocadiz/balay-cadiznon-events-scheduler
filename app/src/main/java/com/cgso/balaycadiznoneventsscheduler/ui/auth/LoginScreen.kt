@@ -47,6 +47,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cgso.balaycadiznoneventsscheduler.ui.components.AppIcons
 import com.cgso.balaycadiznoneventsscheduler.ui.components.CgsoLogoBadge
+import com.cgso.balaycadiznoneventsscheduler.ui.components.ThemeToggleButton
 import com.cgso.balaycadiznoneventsscheduler.ui.components.SaaSCard
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.BalayCadiznonEventsSchedulerTheme
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
@@ -267,6 +268,12 @@ fun LoginScreen(
                 textAlign = TextAlign.Center
             )
         }
+
+        // Drawn last so it stays on top of the scrollable form and always receives taps
+        ThemeToggleButton(
+            size = 40.dp,
+            modifier = Modifier.align(Alignment.TopEnd)
+        )
     }
 }
 

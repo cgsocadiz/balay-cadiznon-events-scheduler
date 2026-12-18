@@ -49,6 +49,8 @@ import com.cgso.balaycadiznoneventsscheduler.ui.components.ConfirmModalDialog
 import com.cgso.balaycadiznoneventsscheduler.ui.components.MemberRoleBadge
 import com.cgso.balaycadiznoneventsscheduler.ui.components.SaaSCard
 import com.cgso.balaycadiznoneventsscheduler.ui.components.StatusBadge
+import com.cgso.balaycadiznoneventsscheduler.ui.components.ThemeModeSelector
+import com.cgso.balaycadiznoneventsscheduler.ui.components.ThemeToggleButton
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
 import com.cgso.balaycadiznoneventsscheduler.ui.updates.PublishUpdateDialog
 import com.cgso.balaycadiznoneventsscheduler.util.Formatters
@@ -115,6 +117,27 @@ fun TeamSettingsScreen(
                             color = statusColors.mutedText
                         )
                     }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    ThemeToggleButton(size = 40.dp)
+                }
+            }
+
+            // Appearance (Light / Dark / System)
+            item {
+                SaaSCard {
+                    Text(
+                        text = "Appearance",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "Choose Light or Dark, or follow your phone's setting.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = statusColors.mutedText
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    ThemeModeSelector()
                 }
             }
 

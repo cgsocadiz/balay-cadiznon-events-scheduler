@@ -45,6 +45,7 @@ import com.cgso.balaycadiznoneventsscheduler.data.model.EventStatus
 import com.cgso.balaycadiznoneventsscheduler.data.model.OfficeMember
 import com.cgso.balaycadiznoneventsscheduler.ui.components.AppIcons
 import com.cgso.balaycadiznoneventsscheduler.ui.components.CgsoLogoBadge
+import com.cgso.balaycadiznoneventsscheduler.ui.components.ThemeToggleButton
 import com.cgso.balaycadiznoneventsscheduler.ui.components.EmptyStateCard
 import com.cgso.balaycadiznoneventsscheduler.ui.components.EventSummaryCard
 import com.cgso.balaycadiznoneventsscheduler.ui.components.MemberRoleBadge
@@ -298,6 +299,8 @@ private fun ScheduleHeader(
         }
         Spacer(modifier = Modifier.width(8.dp))
         MemberRoleBadge(role = currentMember.role)
+        Spacer(modifier = Modifier.width(8.dp))
+        ThemeToggleButton(size = 40.dp)
     }
 }
 

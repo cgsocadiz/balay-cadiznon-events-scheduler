@@ -1,13 +1,18 @@
 package com.cgso.balaycadiznoneventsscheduler.ui.schedule
 
+import android.content.res.Configuration
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,13 +24,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -36,9 +43,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cgso.balaycadiznoneventsscheduler.data.model.EventBooking
+import com.cgso.balaycadiznoneventsscheduler.data.model.EventCategory
 import com.cgso.balaycadiznoneventsscheduler.data.model.EventStatus
 import com.cgso.balaycadiznoneventsscheduler.data.model.PaymentStatus
 import com.cgso.balaycadiznoneventsscheduler.ui.components.AppIcons
@@ -48,11 +61,15 @@ import com.cgso.balaycadiznoneventsscheduler.ui.components.EventStatusBadge
 import com.cgso.balaycadiznoneventsscheduler.ui.components.PaymentStatusBadge
 import com.cgso.balaycadiznoneventsscheduler.ui.components.SaaSCard
 import com.cgso.balaycadiznoneventsscheduler.ui.payments.RecordPaymentDialog
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.BalayCadiznonEventsSchedulerTheme
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
 import com.cgso.balaycadiznoneventsscheduler.util.Formatters
 import com.google.firebase.Timestamp
+import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalTime
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EventDetailScreen(
     event: EventBooking?,
@@ -137,210 +154,90 @@ fun EventDetailScreen(
             return@Scaffold
         }
 
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding),
             contentAlignment = Alignment.TopCenter
         ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 720.dp)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                // Header Card
-                SaaSCard {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+            val isWide = maxWidth >= 840.dp
+            val isMedium = maxWidth >= 540.dp
+            val useThreeColumnKpi = maxWidth >= 420.dp
+
+            if (isWide) {
+                Row(
+                    modifier = Modifier
+                        .widthIn(max = 1240.dp)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1.15f),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        EventCategoryBadge(category = event.category)
-                        EventStatusBadge(status = event.status)
-                        PaymentStatusBadge(paymentStatus = event.paymentStatus)
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        text = event.title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = event.venueName,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = LocalStatusColors.current.mutedText
-                    )
-
-                    Spacer(modifier = Modifier.height(14.dp))
-                    HorizontalDivider(color = LocalStatusColors.current.cardBorder)
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    DetailRow(
-                        label = "Schedule",
-                        value = Formatters.formatEventDateAndTime(event.startTime, event.endTime)
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    DetailRow(
-                        label = "Organizer / Client",
-                        value = event.organizer
-                    )
-                    if (event.contactInfo.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        DetailRow(
-                            label = "Contact Info",
-                            value = event.contactInfo
+                        EventHeroOverviewCard(
+                            event = event,
+                            useWideTitle = true,
+                            useTwoColumnMeta = true
                         )
                     }
-                    if (event.notes.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        DetailRow(
-                            label = "Notes",
-                            value = event.notes
+
+                    Column(
+                        modifier = Modifier.weight(0.85f),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        PaymentTrackingCard(
+                            event = event,
+                            canManage = canManage,
+                            isMutating = isMutating,
+                            useThreeColumnKpi = true,
+                            onRecordPaymentClick = { showPaymentModal = true }
                         )
+                        if (canManage) {
+                            BookingStatusActionsCard(
+                                event = event,
+                                isMutating = isMutating,
+                                onUpdateStatus = onUpdateStatus,
+                                onCancelClick = { showCancelModal = true }
+                            )
+                        }
                     }
                 }
-
-                // Payment Ledger Card
-                SaaSCard {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Payment Tracking",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        PaymentStatusBadge(paymentStatus = event.paymentStatus)
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Amount Due",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = LocalStatusColors.current.mutedText
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = Formatters.formatPesoDetailed(event.amountDue),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Amount Paid",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = LocalStatusColors.current.mutedText
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = Formatters.formatPesoDetailed(event.amountPaid),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = LocalStatusColors.current.paid.content
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-                    HorizontalDivider(color = LocalStatusColors.current.cardBorder)
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    DetailRow(
-                        label = "Remaining Balance",
-                        value = Formatters.formatPesoDetailed(event.balanceDue)
+            } else {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 760.dp)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    EventHeroOverviewCard(
+                        event = event,
+                        useWideTitle = isMedium,
+                        useTwoColumnMeta = isMedium
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    DetailRow(
-                        label = "Official Receipt #",
-                        value = event.orNumber?.takeIf { it.isNotBlank() } ?: "Not recorded"
+                    PaymentTrackingCard(
+                        event = event,
+                        canManage = canManage,
+                        isMutating = isMutating,
+                        useThreeColumnKpi = useThreeColumnKpi,
+                        onRecordPaymentClick = { showPaymentModal = true }
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    DetailRow(
-                        label = "Payment Date",
-                        value = event.paymentDate?.let { Formatters.formatTimestampDate(it) } ?: "—"
-                    )
-
                     if (canManage) {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(
-                            onClick = { showPaymentModal = true },
-                            enabled = !isMutating,
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = AppIcons.Payments,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Record / Update Payment")
-                        }
-                    }
-                }
-
-                // Manager Quick Status Actions
-                if (canManage) {
-                    SaaSCard {
-                        Text(
-                            text = "Booking Status Actions",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                        BookingStatusActionsCard(
+                            event = event,
+                            isMutating = isMutating,
+                            onUpdateStatus = onUpdateStatus,
+                            onCancelClick = { showCancelModal = true }
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            if (event.status != EventStatus.CONFIRMED) {
-                                Button(
-                                    onClick = { onUpdateStatus(event, EventStatus.CONFIRMED) },
-                                    enabled = !isMutating,
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Text("Confirm Booking")
-                                }
-                            }
-                            if (event.status != EventStatus.TENTATIVE) {
-                                OutlinedButton(
-                                    onClick = { onUpdateStatus(event, EventStatus.TENTATIVE) },
-                                    enabled = !isMutating,
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Text("Mark Tentative")
-                                }
-                            }
-                            if (event.status != EventStatus.CANCELLED) {
-                                OutlinedButton(
-                                    onClick = { showCancelModal = true },
-                                    enabled = !isMutating,
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Text(
-                                        text = "Cancel Event",
-                                        color = MaterialTheme.colorScheme.error
-                                    )
-                                }
-                            }
-                        }
                     }
+                    Spacer(modifier = Modifier.height(16.dp))
                 }
-
-                Spacer(modifier = Modifier.height(24.dp))
             }
         }
     }
@@ -387,22 +284,564 @@ fun EventDetailScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DetailRow(
-    label: String,
-    value: String
+private fun EventHeroOverviewCard(
+    event: EventBooking,
+    useWideTitle: Boolean,
+    useTwoColumnMeta: Boolean
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    val statusColors = LocalStatusColors.current
+    val durationMinutes = remember(event.startTime, event.endTime) {
+        Duration.between(event.startLocalDateTime(), event.endLocalDateTime())
+            .toMinutes()
+            .coerceAtLeast(0L)
+            .toInt()
+    }
+
+    SaaSCard(contentPadding = if (useWideTitle) 20 else 16) {
+        // Hierarchy 1: Status & Classification Badges
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            EventCategoryBadge(category = event.category)
+            EventStatusBadge(status = event.status)
+            PaymentStatusBadge(paymentStatus = event.paymentStatus)
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Hierarchy 2: Primary Event Title + Venue
         Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = LocalStatusColors.current.mutedText
+            text = event.title,
+            style = if (useWideTitle) {
+                MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
+            } else {
+                MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
+            },
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                imageVector = AppIcons.Building,
+                contentDescription = null,
+                tint = statusColors.mutedText,
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = event.venueName,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                color = statusColors.mutedText
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Hierarchy 3: Highlighted Schedule Banner
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = AppIcons.Clock,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Scheduled Date & Time",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = Formatters.formatEventDateAndTime(event.startTime, event.endTime),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                if (durationMinutes > 0) {
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, statusColors.cardBorder)
+                    ) {
+                        Text(
+                            text = ScheduleProjection.formatDuration(durationMinutes),
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Hierarchy 4: Organizer & Contact Metadata Tiles
+        val contactText = event.contactInfo.takeIf { it.isNotBlank() } ?: "Not provided"
+        if (useTwoColumnMeta) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                DetailInfoTile(
+                    icon = AppIcons.Team,
+                    label = "Organizer / Client",
+                    value = event.organizer,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                )
+                DetailInfoTile(
+                    icon = AppIcons.Phone,
+                    label = "Contact Info",
+                    value = contactText,
+                    isMutedValue = event.contactInfo.isBlank(),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                )
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                DetailInfoTile(
+                    icon = AppIcons.Team,
+                    label = "Organizer / Client",
+                    value = event.organizer
+                )
+                DetailInfoTile(
+                    icon = AppIcons.Phone,
+                    label = "Contact Info",
+                    value = contactText,
+                    isMutedValue = event.contactInfo.isBlank()
+                )
+            }
+        }
+
+        // Hierarchy 5: Notes / Remarks
+        if (event.notes.isNotBlank()) {
+            Spacer(modifier = Modifier.height(14.dp))
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                border = BorderStroke(1.dp, statusColors.cardBorder),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text(
+                        text = "Notes & Setup Remarks",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = statusColors.mutedText
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = event.notes,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PaymentTrackingCard(
+    event: EventBooking,
+    canManage: Boolean,
+    isMutating: Boolean,
+    useThreeColumnKpi: Boolean,
+    onRecordPaymentClick: () -> Unit
+) {
+    val statusColors = LocalStatusColors.current
+    val balanceColor = if (event.balanceDue > 0.0) {
+        statusColors.unpaid.content
+    } else {
+        statusColors.paid.content
+    }
+
+    SaaSCard(contentPadding = 18) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Payment Tracking",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            PaymentStatusBadge(paymentStatus = event.paymentStatus)
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        if (useThreeColumnKpi) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                FinancialKpiTile(
+                    label = "Amount Due",
+                    value = Formatters.formatPesoDetailed(event.amountDue),
+                    valueColor = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                FinancialKpiTile(
+                    label = "Amount Paid",
+                    value = Formatters.formatPesoDetailed(event.amountPaid),
+                    valueColor = statusColors.paid.content,
+                    modifier = Modifier.weight(1f)
+                )
+                FinancialKpiTile(
+                    label = "Balance Due",
+                    value = Formatters.formatPesoDetailed(event.balanceDue),
+                    valueColor = balanceColor,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FinancialKpiTile(
+                        label = "Amount Due",
+                        value = Formatters.formatPesoDetailed(event.amountDue),
+                        valueColor = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                    FinancialKpiTile(
+                        label = "Amount Paid",
+                        value = Formatters.formatPesoDetailed(event.amountPaid),
+                        valueColor = statusColors.paid.content,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                FinancialKpiTile(
+                    label = "Remaining Balance",
+                    value = Formatters.formatPesoDetailed(event.balanceDue),
+                    valueColor = balanceColor,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        if (event.amountDue > 0.0 && event.paymentStatus != PaymentStatus.EXEMPT && event.paymentStatus != PaymentStatus.WAIVED) {
+            val fraction = (event.amountPaid / event.amountDue).toFloat().coerceIn(0f, 1f)
+            val percent = (fraction * 100f).toInt()
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Collection progress",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = statusColors.mutedText
+                )
+                Text(
+                    text = "$percent%",
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Spacer(modifier = Modifier.height(5.dp))
+            LinearProgressIndicator(
+                progress = { fraction },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(999.dp)),
+                color = if (fraction >= 1f) statusColors.paid.content else MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            ReceiptFieldTile(
+                label = "Official Receipt #",
+                value = event.orNumber?.takeIf { it.isNotBlank() } ?: "Not recorded",
+                isMutedValue = event.orNumber.isNullOrBlank(),
+                modifier = Modifier.weight(1f)
+            )
+            ReceiptFieldTile(
+                label = "Payment Date",
+                value = event.paymentDate?.let { Formatters.formatTimestampDate(it) } ?: "—",
+                isMutedValue = event.paymentDate == null,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        if (canManage) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(
+                onClick = onRecordPaymentClick,
+                enabled = !isMutating,
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = AppIcons.Payments,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Record / Update Payment")
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BookingStatusActionsCard(
+    event: EventBooking,
+    isMutating: Boolean,
+    onUpdateStatus: (EventBooking, EventStatus) -> Unit,
+    onCancelClick: () -> Unit
+) {
+    val statusColors = LocalStatusColors.current
+
+    SaaSCard(contentPadding = 18) {
+        Text(
+            text = "Booking Status Actions",
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            text = "Update reservation confirmation or free this time slot.",
+            style = MaterialTheme.typography.bodySmall,
+            color = statusColors.mutedText
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (event.status != EventStatus.CONFIRMED) {
+                Button(
+                    onClick = { onUpdateStatus(event, EventStatus.CONFIRMED) },
+                    enabled = !isMutating,
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Confirm Booking")
+                }
+            }
+            if (event.status != EventStatus.TENTATIVE) {
+                OutlinedButton(
+                    onClick = { onUpdateStatus(event, EventStatus.TENTATIVE) },
+                    enabled = !isMutating,
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Mark Tentative")
+                }
+            }
+            if (event.status != EventStatus.CANCELLED) {
+                OutlinedButton(
+                    onClick = onCancelClick,
+                    enabled = !isMutating,
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.55f)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text("Cancel Event")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailInfoTile(
+    icon: ImageVector,
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    isMutedValue: Boolean = false
+) {
+    val statusColors = LocalStatusColors.current
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        border = BorderStroke(1.dp, statusColors.cardBorder),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = statusColors.mutedText,
+                modifier = Modifier
+                    .padding(top = 2.dp)
+                    .size(16.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = statusColors.mutedText
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontWeight = if (isMutedValue) FontWeight.Normal else FontWeight.Medium
+                    ),
+                    color = if (isMutedValue) statusColors.mutedText else MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FinancialKpiTile(
+    label: String,
+    value: String,
+    valueColor: Color,
+    modifier: Modifier = Modifier
+) {
+    val statusColors = LocalStatusColors.current
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
+        border = BorderStroke(1.dp, statusColors.cardBorder),
+        modifier = modifier
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = statusColors.mutedText,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(3.dp))
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = valueColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReceiptFieldTile(
+    label: String,
+    value: String,
+    isMutedValue: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val statusColors = LocalStatusColors.current
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+        border = BorderStroke(1.dp, statusColors.cardBorder),
+        modifier = modifier
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = statusColors.mutedText,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                color = if (isMutedValue) statusColors.mutedText else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+private fun previewDetailEvent(): EventBooking {
+    val date = LocalDate.of(2026, 12, 21)
+    return EventBooking(
+        id = "evt-1",
+        title = "Dela Cruz – Santos Wedding Reception",
+        organizer = "Atty. Marco Dela Cruz & Family",
+        contactInfo = "0917 555 0198 / marco.delacruz@email.com",
+        category = EventCategory.PRIVATE,
+        status = EventStatus.TENTATIVE,
+        paymentStatus = PaymentStatus.PARTIAL,
+        amountDue = 15000.0,
+        amountPaid = 5000.0,
+        orNumber = "CGSO-2026-0412",
+        notes = "Requesting access at 12:30 PM for stage floral setup, 180 banquet chairs, and sound system test.",
+        startTime = Formatters.localDateTimeToTimestamp(date, LocalTime.of(14, 0)),
+        endTime = Formatters.localDateTimeToTimestamp(date, LocalTime.of(21, 0))
+    )
+}
+
+@Preview(name = "Detail Tablet Landscape Light", widthDp = 1280, heightDp = 800, showBackground = true)
+@Preview(name = "Detail Tablet Landscape Dark", widthDp = 1280, heightDp = 800, showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Detail Phone", widthDp = 411, heightDp = 891, showBackground = true)
+@Composable
+private fun EventDetailScreenPreview() {
+    BalayCadiznonEventsSchedulerTheme {
+        EventDetailScreen(
+            event = previewDetailEvent(),
+            canManage = true,
+            isMutating = false,
+            onBack = {},
+            onEdit = {},
+            onUpdateStatus = { _, _ -> },
+            onRecordPayment = { _, _, _, _, _, _, _ -> },
+            onDelete = {}
         )
     }
 }

@@ -86,6 +86,7 @@ fun ScheduleScreen(
     onSearchQueryChange: (String) -> Unit,
     onSelectCategoryFilter: (EventCategory?) -> Unit,
     onSelectStatusFilter: (EventStatus?) -> Unit,
+    onSelectBookingsViewMode: (BookingsViewMode) -> Unit = {},
     onEventClick: (String) -> Unit,
     onCreateEventClick: () -> Unit,
     onRetry: () -> Unit = {},
@@ -97,6 +98,7 @@ fun ScheduleScreen(
             .background(MaterialTheme.colorScheme.background)
     ) {
         val isWide = maxWidth >= 840.dp
+        val useCompactHorizontalCards = maxWidth >= 600.dp
 
         if (isWide) {
             Row(
@@ -145,6 +147,8 @@ fun ScheduleScreen(
                     scheduleEventListItems(
                         uiState = uiState,
                         canManage = currentMember.canManage,
+                        useCompactHorizontalCards = useCompactHorizontalCards,
+                        onSelectBookingsViewMode = onSelectBookingsViewMode,
                         onEventClick = onEventClick,
                         onCreateEventClick = onCreateEventClick,
                         onRetry = onRetry
@@ -193,6 +197,8 @@ fun ScheduleScreen(
                 scheduleEventListItems(
                     uiState = uiState,
                     canManage = currentMember.canManage,
+                    useCompactHorizontalCards = useCompactHorizontalCards,
+                    onSelectBookingsViewMode = onSelectBookingsViewMode,
                     onEventClick = onEventClick,
                     onCreateEventClick = onCreateEventClick,
                     onRetry = onRetry
@@ -202,9 +208,12 @@ fun ScheduleScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 private fun androidx.compose.foundation.lazy.LazyListScope.scheduleEventListItems(
     uiState: ScheduleUiState,
     canManage: Boolean,
+    useCompactHorizontalCards: Boolean,
+    onSelectBookingsViewMode: (BookingsViewMode) -> Unit,
     onEventClick: (String) -> Unit,
     onCreateEventClick: () -> Unit,
     onRetry: () -> Unit
@@ -300,19 +309,54 @@ private fun androidx.compose.foundation.lazy.LazyListScope.scheduleEventListItem
             } else {
                 "All Scheduled Bookings (${filtered.size})"
             }
-            Text(
-                text = headerText,
-                style = MaterialTheme.typography.labelLarge,
-                color = LocalStatusColors.current.mutedText,
-                modifier = Modifier.padding(top = 2.dp)
-            )
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = headerText,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = LocalStatusColors.current.mutedText
+                )
+                BookingsViewModeToggle(
+                    selectedMode = uiState.bookingsViewMode,
+                    onSelectMode = onSelectBookingsViewMode
+                )
+            }
         }
-        items(filtered, key = { it.id }) { event ->
-            EventSummaryCard(
-                event = event,
-                onClick = { onEventClick(event.id) },
-                showDate = uiState.selectedDate == null
-            )
+        when (uiState.bookingsViewMode) {
+            BookingsViewMode.CARDS -> {
+                items(filtered, key = { it.id }) { event ->
+                    EventSummaryCard(
+                        event = event,
+                        onClick = { onEventClick(event.id) },
+                        showDate = uiState.selectedDate == null,
+                        compactHorizontal = useCompactHorizontalCards
+                    )
+                }
+            }
+            BookingsViewMode.TIMELINE -> {
+                item {
+                    ScheduleTimelineView(
+                        events = filtered,
+                        selectedDate = uiState.selectedDate,
+                        onEventClick = onEventClick
+                    )
+                }
+            }
+            BookingsViewMode.PIE -> {
+                item {
+                    SchedulePieView(
+                        events = filtered,
+                        selectedDate = uiState.selectedDate,
+                        onEventClick = onEventClick
+                    )
+                }
+            }
         }
     }
 }
@@ -550,8 +594,8 @@ private fun MonthCalendarCard(
         Spacer(modifier = Modifier.height(4.dp))
 
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val showEventTitles = maxWidth >= 480.dp
-            val cellHeight = if (showEventTitles) 70.dp else 54.dp
+            val isCompactCell = maxWidth < 480.dp
+            val cellHeight = if (isCompactCell) 54.dp else 60.dp
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 for (row in 0 until rows) {
@@ -573,7 +617,7 @@ private fun MonthCalendarCard(
                                     dayEvents = dayEvents,
                                     isSelected = isSelected,
                                     isToday = isToday,
-                                    showEventTitles = showEventTitles,
+                                    isCompactCell = isCompactCell,
                                     cellHeight = cellHeight,
                                     onClick = { onSelectDate(date) },
                                     modifier = Modifier.weight(1f)
@@ -600,7 +644,7 @@ private fun MonthCalendarCard(
             LegendDot(color = statusColors.privateEvent.content, label = "Private")
             LegendDot(color = statusColors.tentative.content, label = "Tentative")
             Text(
-                text = "Badge = Events",
+                text = "Badge = Total events",
                 style = MaterialTheme.typography.labelSmall,
                 color = statusColors.mutedText
             )
@@ -614,7 +658,7 @@ private fun CalendarDayCell(
     dayEvents: List<EventBooking>,
     isSelected: Boolean,
     isToday: Boolean,
-    showEventTitles: Boolean,
+    isCompactCell: Boolean,
     cellHeight: androidx.compose.ui.unit.Dp,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -654,10 +698,10 @@ private fun CalendarDayCell(
                 shape = RoundedCornerShape(10.dp)
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = if (showEventTitles) 6.dp else 4.dp, vertical = 4.dp),
+            .padding(horizontal = if (isCompactCell) 4.dp else 6.dp, vertical = if (isCompactCell) 4.dp else 6.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Top row: Day number + Event count badge
+        // Top row: Day number + Total event count badge
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -686,13 +730,16 @@ private fun CalendarDayCell(
                                 MaterialTheme.colorScheme.primaryContainer
                             }
                         )
-                        .padding(horizontal = 5.dp, vertical = 1.dp),
+                        .padding(
+                            horizontal = if (isCompactCell) 5.dp else 6.dp,
+                            vertical = if (isCompactCell) 1.dp else 2.dp
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = dayEvents.size.toString(),
-                        fontSize = 10.sp,
-                        lineHeight = 12.sp,
+                        fontSize = if (isCompactCell) 10.sp else 11.sp,
+                        lineHeight = if (isCompactCell) 12.sp else 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (isSelected) {
                             MaterialTheme.colorScheme.onPrimary
@@ -704,106 +751,39 @@ private fun CalendarDayCell(
             }
         }
 
-        // Bottom area: Event previews (Tablet) or Category bars + status (Phone)
+        // Bottom area: Category indicator bars + tentative status dot (count-only, no event titles)
         if (hasEvents) {
-            if (showEventTitles) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    dayEvents.take(2).forEach { event ->
-                        val catStyle = if (event.category == EventCategory.GOVERNMENT) {
-                            statusColors.government
-                        } else {
-                            statusColors.privateEvent
-                        }
-                        val statusDotColor = if (event.status == EventStatus.TENTATIVE) {
-                            statusColors.tentative.content
-                        } else {
-                            statusColors.confirmed.content
-                        }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(
-                                    if (isSelected) {
-                                        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f)
-                                    } else {
-                                        catStyle.container
-                                    }
-                                )
-                                .padding(horizontal = 4.dp, vertical = 1.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(4.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (isSelected) MaterialTheme.colorScheme.onPrimary else statusDotColor
-                                    )
-                            )
-                            Text(
-                                text = event.title,
-                                fontSize = 9.5.sp,
-                                lineHeight = 12.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else catStyle.content,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(if (isCompactCell) 2.dp else 3.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                dayEvents.take(4).forEach { event ->
+                    val barColor = if (isSelected) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else if (event.category == EventCategory.GOVERNMENT) {
+                        statusColors.government.content
+                    } else {
+                        statusColors.privateEvent.content
                     }
-                    if (dayEvents.size > 2) {
-                        Text(
-                            text = "+${dayEvents.size - 2} more",
-                            fontSize = 9.sp,
-                            lineHeight = 10.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (isSelected) {
-                                MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
-                            } else {
-                                statusColors.mutedText
-                            },
-                            maxLines = 1
-                        )
-                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(if (isCompactCell) 4.dp else 5.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(barColor)
+                    )
                 }
-            } else {
-                // Compact visual bars + tentative alert dot for phones
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        dayEvents.take(3).forEach { event ->
-                            val barColor = if (isSelected) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else if (event.category == EventCategory.GOVERNMENT) {
-                                statusColors.government.content
-                            } else {
-                                statusColors.privateEvent.content
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(4.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(barColor)
+                if (hasTentative) {
+                    Box(
+                        modifier = Modifier
+                            .size(if (isCompactCell) 5.dp else 6.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isSelected) MaterialTheme.colorScheme.onPrimary
+                                else statusColors.tentative.content
                             )
-                        }
-                        if (hasTentative) {
-                            Box(
-                                modifier = Modifier
-                                    .size(5.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (isSelected) MaterialTheme.colorScheme.onPrimary
-                                        else statusColors.tentative.content
-                                    )
-                            )
-                        }
-                    }
+                    )
                 }
             }
         }
@@ -929,16 +909,11 @@ private fun ScheduleSearchAndFilters(
     }
 }
 
-@Preview(name = "Tablet Landscape Light", widthDp = 1280, heightDp = 800, showBackground = true)
-@Preview(name = "Tablet Landscape Dark", widthDp = 1280, heightDp = 800, showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Preview(name = "Tablet Portrait", widthDp = 800, heightDp = 1280, showBackground = true)
-@Preview(name = "Phone", widthDp = 411, heightDp = 891, showBackground = true)
-@Composable
-private fun ScheduleScreenPreview() {
+private fun previewSampleEvents(): List<EventBooking> {
     val d1 = LocalDate.of(2026, 12, 21)
     val d2 = LocalDate.of(2026, 12, 22)
     val d3 = LocalDate.of(2026, 12, 24)
-    val sampleEvents = listOf(
+    return listOf(
         EventBooking(
             id = "1",
             title = "City Budget Hearing",
@@ -993,13 +968,88 @@ private fun ScheduleScreenPreview() {
             endTime = Formatters.localDateTimeToTimestamp(d3, LocalTime.of(22, 0))
         )
     )
+}
+
+@Preview(name = "Tablet Landscape Light", widthDp = 1280, heightDp = 800, showBackground = true)
+@Preview(name = "Tablet Landscape Dark", widthDp = 1280, heightDp = 800, showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Tablet Portrait", widthDp = 800, heightDp = 1280, showBackground = true)
+@Preview(name = "Phone", widthDp = 411, heightDp = 891, showBackground = true)
+@Composable
+private fun ScheduleScreenPreview() {
+    val d1 = LocalDate.of(2026, 12, 21)
     BalayCadiznonEventsSchedulerTheme {
         ScheduleScreen(
             uiState = ScheduleUiState(
                 isLoading = false,
-                events = sampleEvents,
+                events = previewSampleEvents(),
                 selectedMonth = YearMonth.of(2026, 12),
                 selectedDate = d1
+            ),
+            currentMember = OfficeMember(
+                uid = "1",
+                fullName = "CGSO Admin",
+                email = "cgsocadiz@gmail.com",
+                role = MemberRole.ADMIN,
+                isActive = true
+            ),
+            onSelectDate = {},
+            onChangeMonth = {},
+            onResetToToday = {},
+            onSearchQueryChange = {},
+            onSelectCategoryFilter = {},
+            onSelectStatusFilter = {},
+            onEventClick = {},
+            onCreateEventClick = {}
+        )
+    }
+}
+
+@Preview(name = "Timeline Light", widthDp = 1280, heightDp = 800, showBackground = true)
+@Preview(name = "Timeline Dark", widthDp = 1280, heightDp = 800, showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ScheduleTimelinePreview() {
+    val d1 = LocalDate.of(2026, 12, 21)
+    BalayCadiznonEventsSchedulerTheme {
+        ScheduleScreen(
+            uiState = ScheduleUiState(
+                isLoading = false,
+                events = previewSampleEvents(),
+                selectedMonth = YearMonth.of(2026, 12),
+                selectedDate = d1,
+                bookingsViewMode = BookingsViewMode.TIMELINE
+            ),
+            currentMember = OfficeMember(
+                uid = "1",
+                fullName = "CGSO Admin",
+                email = "cgsocadiz@gmail.com",
+                role = MemberRole.ADMIN,
+                isActive = true
+            ),
+            onSelectDate = {},
+            onChangeMonth = {},
+            onResetToToday = {},
+            onSearchQueryChange = {},
+            onSelectCategoryFilter = {},
+            onSelectStatusFilter = {},
+            onEventClick = {},
+            onCreateEventClick = {}
+        )
+    }
+}
+
+@Preview(name = "Pie Dial Light", widthDp = 1280, heightDp = 800, showBackground = true)
+@Preview(name = "Pie Dial Dark", widthDp = 1280, heightDp = 800, showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SchedulePiePreview() {
+    val d1 = LocalDate.of(2026, 12, 21)
+    BalayCadiznonEventsSchedulerTheme {
+        ScheduleScreen(
+            uiState = ScheduleUiState(
+                isLoading = false,
+                events = previewSampleEvents(),
+                selectedMonth = YearMonth.of(2026, 12),
+                selectedDate = d1,
+                bookingsViewMode = BookingsViewMode.PIE
             ),
             currentMember = OfficeMember(
                 uid = "1",

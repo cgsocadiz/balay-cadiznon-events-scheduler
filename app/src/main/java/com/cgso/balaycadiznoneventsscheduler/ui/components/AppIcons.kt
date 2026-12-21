@@ -25,6 +25,36 @@ object AppIcons {
 
     private val stroke = SolidColor(Color.Black)
 
+    val Dashboard: ImageVector by lazy {
+        icon("Dashboard") {
+            path(stroke = stroke, strokeLineWidth = 1.9f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(4f, 3f); horizontalLineTo(9f)
+                quadTo(10f, 3f, 10f, 4f); verticalLineTo(10f)
+                quadTo(10f, 11f, 9f, 11f); horizontalLineTo(4f)
+                quadTo(3f, 11f, 3f, 10f); verticalLineTo(4f)
+                quadTo(3f, 3f, 4f, 3f); close()
+
+                moveTo(15f, 3f); horizontalLineTo(20f)
+                quadTo(21f, 3f, 21f, 4f); verticalLineTo(7f)
+                quadTo(21f, 8f, 20f, 8f); horizontalLineTo(15f)
+                quadTo(14f, 8f, 14f, 7f); verticalLineTo(4f)
+                quadTo(14f, 3f, 15f, 3f); close()
+
+                moveTo(15f, 12f); horizontalLineTo(20f)
+                quadTo(21f, 12f, 21f, 13f); verticalLineTo(20f)
+                quadTo(21f, 21f, 20f, 21f); horizontalLineTo(15f)
+                quadTo(14f, 21f, 14f, 20f); verticalLineTo(13f)
+                quadTo(14f, 12f, 15f, 12f); close()
+
+                moveTo(4f, 15f); horizontalLineTo(9f)
+                quadTo(10f, 15f, 10f, 16f); verticalLineTo(20f)
+                quadTo(10f, 21f, 9f, 21f); horizontalLineTo(4f)
+                quadTo(3f, 21f, 3f, 20f); verticalLineTo(16f)
+                quadTo(3f, 15f, 4f, 15f); close()
+            }
+        }
+    }
+
     val Calendar: ImageVector by lazy {
         icon("Calendar") {
             path(stroke = stroke, strokeLineWidth = 1.9f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
@@ -254,6 +284,50 @@ object AppIcons {
                 quadTo(6f, 22f, 6f, 20f); verticalLineTo(4f)
                 quadTo(6f, 2f, 8f, 2f); close()
                 moveTo(11f, 18f); horizontalLineTo(13f)
+            }
+        }
+    }
+
+    val ViewCards: ImageVector by lazy {
+        icon("ViewCards") {
+            path(stroke = stroke, strokeLineWidth = 1.9f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(4f, 5f); horizontalLineTo(20f)
+                quadTo(21f, 5f, 21f, 6f); verticalLineTo(10f)
+                quadTo(21f, 11f, 20f, 11f); horizontalLineTo(4f)
+                quadTo(3f, 11f, 3f, 10f); verticalLineTo(6f)
+                quadTo(3f, 5f, 4f, 5f); close()
+                moveTo(4f, 14f); horizontalLineTo(20f)
+                quadTo(21f, 14f, 21f, 15f); verticalLineTo(19f)
+                quadTo(21f, 20f, 20f, 20f); horizontalLineTo(4f)
+                quadTo(3f, 20f, 3f, 19f); verticalLineTo(15f)
+                quadTo(3f, 14f, 4f, 14f); close()
+            }
+        }
+    }
+
+    val Timeline: ImageVector by lazy {
+        icon("Timeline") {
+            path(stroke = stroke, strokeLineWidth = 1.9f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(6f, 4f); verticalLineTo(20f)
+                moveTo(10f, 7f); horizontalLineTo(20f)
+                moveTo(10f, 12f); horizontalLineTo(17f)
+                moveTo(10f, 17f); horizontalLineTo(20f)
+                moveTo(6f, 7f); arcTo(1.5f, 1.5f, 0f, true, true, 6.01f, 7f)
+                moveTo(6f, 12f); arcTo(1.5f, 1.5f, 0f, true, true, 6.01f, 12f)
+                moveTo(6f, 17f); arcTo(1.5f, 1.5f, 0f, true, true, 6.01f, 17f)
+            }
+        }
+    }
+
+    val PieChart: ImageVector by lazy {
+        icon("PieChart") {
+            path(stroke = stroke, strokeLineWidth = 1.9f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(21.21f, 15.89f)
+                arcTo(10f, 10f, 0f, true, true, 8f, 2.83f)
+                moveTo(22f, 12f)
+                arcTo(10f, 10f, 0f, false, false, 12f, 2f)
+                verticalLineTo(12f)
+                close()
             }
         }
     }

@@ -49,6 +49,7 @@ import com.cgso.balaycadiznoneventsscheduler.data.model.OfficeMember
 import com.cgso.balaycadiznoneventsscheduler.ui.components.AppFloatingSnackbarHost
 import com.cgso.balaycadiznoneventsscheduler.ui.components.AppIcons
 import com.cgso.balaycadiznoneventsscheduler.ui.components.AppSnackbarVisuals
+import com.cgso.balaycadiznoneventsscheduler.ui.dashboard.DashboardScreen
 import com.cgso.balaycadiznoneventsscheduler.ui.payments.PaymentsScreen
 import com.cgso.balaycadiznoneventsscheduler.ui.schedule.EventDetailScreen
 import com.cgso.balaycadiznoneventsscheduler.ui.schedule.EventFormScreen
@@ -61,6 +62,7 @@ import com.cgso.balaycadiznoneventsscheduler.ui.updates.InAppUpdateDialog
 import com.cgso.balaycadiznoneventsscheduler.util.ApkDownloaderInstaller
 
 private object Routes {
+    const val DASHBOARD = "dashboard"
     const val SCHEDULE = "schedule"
     const val PAYMENTS = "payments"
     const val TEAM = "team"
@@ -77,6 +79,7 @@ private enum class TopDestination(
     val label: String,
     val icon: ImageVector
 ) {
+    DASHBOARD(Routes.DASHBOARD, "Dashboard", AppIcons.Dashboard),
     SCHEDULE(Routes.SCHEDULE, "Schedule", AppIcons.Calendar),
     PAYMENTS(Routes.PAYMENTS, "Payments", AppIcons.Payments),
     TEAM(Routes.TEAM, "Office", AppIcons.Team)
@@ -96,12 +99,10 @@ fun MainAppScaffold(
     val installedVersionCode = remember(context) { ApkDownloaderInstaller.getInstalledVersionCode(context) }
     val installedVersionName = remember(context) { ApkDownloaderInstaller.getInstalledVersionName(context) }
     var dismissedVersionCode by remember { mutableStateOf<Long?>(null) }
-    var manuallyRequestedUpdateDialog by remember { mutableStateOf(false) }
 
     val availableUpdate = uiState.latestRelease?.takeIf { it.isNewerThan(installedVersionCode) }
     val showUpdateDialog = availableUpdate != null && (
         availableUpdate.forceUpdate ||
-            manuallyRequestedUpdateDialog ||
             dismissedVersionCode != availableUpdate.latestVersionCode
         )
 
@@ -171,7 +172,11 @@ fun MainAppScaffold(
                 }
             },
             floatingActionButton = {
-                if (isTopLevelRoute && !useNavRail && currentMember.canManage && currentRoute == Routes.SCHEDULE) {
+                val showFab = isTopLevelRoute &&
+                    !useNavRail &&
+                    currentMember.canManage &&
+                    (currentRoute == Routes.DASHBOARD || currentRoute == Routes.SCHEDULE)
+                if (showFab) {
                     ExtendedFloatingActionButton(
                         onClick = { navController.navigate(Routes.EVENT_CREATE) },
                         shape = RoundedCornerShape(14.dp),
@@ -236,7 +241,7 @@ fun MainAppScaffold(
 
                 NavHost(
                     navController = navController,
-                    startDestination = Routes.SCHEDULE,
+                    startDestination = Routes.DASHBOARD,
                     modifier = Modifier.weight(1f),
                     enterTransition = {
                         val fromTab = TopDestination.entries.indexOfFirst { it.route == initialState.destination.route }
@@ -295,6 +300,21 @@ fun MainAppScaffold(
                         }
                     }
                 ) {
+                    composable(Routes.DASHBOARD) {
+                        DashboardScreen(
+                            uiState = uiState,
+                            currentMember = currentMember,
+                            onEventClick = { eventId -> navController.navigate(Routes.detail(eventId)) },
+                            onOpenScheduleForDate = { date ->
+                                scheduleViewModel.focusScheduleDate(date)
+                                navigateTopLevel(Routes.SCHEDULE)
+                            },
+                            onOpenPayments = { navigateTopLevel(Routes.PAYMENTS) },
+                            onCreateEventClick = { navController.navigate(Routes.EVENT_CREATE) },
+                            onRetry = scheduleViewModel::retryLoadEvents
+                        )
+                    }
+
                     composable(Routes.SCHEDULE) {
                         ScheduleScreen(
                             uiState = uiState,
@@ -305,6 +325,7 @@ fun MainAppScaffold(
                             onSearchQueryChange = scheduleViewModel::onSearchQueryChange,
                             onSelectCategoryFilter = scheduleViewModel::onSelectCategoryFilter,
                             onSelectStatusFilter = scheduleViewModel::onSelectStatusFilter,
+                            onSelectBookingsViewMode = scheduleViewModel::onSelectBookingsViewMode,
                             onEventClick = { eventId -> navController.navigate(Routes.detail(eventId)) },
                             onCreateEventClick = { navController.navigate(Routes.EVENT_CREATE) },
                             onRetry = scheduleViewModel::retryLoadEvents
@@ -328,13 +349,8 @@ fun MainAppScaffold(
                             currentMember = currentMember,
                             officeMembers = officeMembers,
                             venue = uiState.primaryVenue,
-                            installedVersionName = installedVersionName,
-                            installedVersionCode = installedVersionCode,
-                            latestRelease = uiState.latestRelease,
                             isSaving = uiState.isMutating,
                             onSaveVenue = scheduleViewModel::saveVenue,
-                            onOpenUpdateDialog = { manuallyRequestedUpdateDialog = true },
-                            onPublishUpdate = scheduleViewModel::publishAppUpdate,
                             onSignOut = onSignOut
                         )
                     }
@@ -411,7 +427,6 @@ fun MainAppScaffold(
             installedVersionCode = installedVersionCode,
             onDismiss = {
                 dismissedVersionCode = availableUpdate.latestVersionCode
-                manuallyRequestedUpdateDialog = false
             }
         )
     }

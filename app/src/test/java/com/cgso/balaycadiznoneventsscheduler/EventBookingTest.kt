@@ -6,12 +6,16 @@ import com.cgso.balaycadiznoneventsscheduler.data.model.EventStatus
 import com.cgso.balaycadiznoneventsscheduler.data.model.MemberRole
 import com.cgso.balaycadiznoneventsscheduler.data.model.OfficeMember
 import com.cgso.balaycadiznoneventsscheduler.data.model.PaymentStatus
+import com.cgso.balaycadiznoneventsscheduler.ui.schedule.DashboardProjection
+import com.cgso.balaycadiznoneventsscheduler.ui.schedule.ScheduleProjection
+import com.cgso.balaycadiznoneventsscheduler.ui.schedule.TodayEventPhase
 import com.cgso.balaycadiznoneventsscheduler.util.Formatters
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 
 class EventBookingTest {
@@ -115,5 +119,139 @@ class EventBookingTest {
         )
         assertEquals(listOf(day1), endsAtMidnight.coveredDates())
         assertFalse(endsAtMidnight.coversDate(day2))
+    }
+
+    @Test
+    fun projectDay_ordersChronologicallyDetectsGapsAndOverlapsAndMergesBookedMinutes() {
+        val date = LocalDate.of(2026, 12, 21)
+        val e1 = EventBooking(
+            id = "e1",
+            title = "Morning Hearing",
+            status = EventStatus.CONFIRMED,
+            startTime = Formatters.localDateTimeToTimestamp(date, LocalTime.of(8, 0)),
+            endTime = Formatters.localDateTimeToTimestamp(date, LocalTime.of(12, 0))
+        )
+        val e2 = EventBooking(
+            id = "e2",
+            title = "Afternoon Reception",
+            status = EventStatus.CONFIRMED,
+            startTime = Formatters.localDateTimeToTimestamp(date, LocalTime.of(14, 0)),
+            endTime = Formatters.localDateTimeToTimestamp(date, LocalTime.of(21, 0))
+        )
+        val e3 = EventBooking(
+            id = "e3",
+            title = "Evening Assembly",
+            status = EventStatus.TENTATIVE,
+            startTime = Formatters.localDateTimeToTimestamp(date, LocalTime.of(18, 0)),
+            endTime = Formatters.localDateTimeToTimestamp(date, LocalTime.of(20, 0))
+        )
+        val cancelled = EventBooking(
+            id = "e4",
+            title = "Cancelled Event",
+            status = EventStatus.CANCELLED,
+            startTime = Formatters.localDateTimeToTimestamp(date, LocalTime.of(9, 0)),
+            endTime = Formatters.localDateTimeToTimestamp(date, LocalTime.of(11, 0))
+        )
+
+        // Pass unsorted to verify chronological sorting
+        val projection = ScheduleProjection.projectDay(listOf(e3, cancelled, e2, e1), date)
+
+        assertEquals(3, projection.activeEvents.size)
+        assertEquals(1, projection.cancelledEvents.size)
+        assertEquals(listOf("e1", "e2", "e3"), projection.activeEvents.map { it.event.id })
+
+        // First event: 8:00 AM - 12:00 PM (ring 0, no gap before)
+        assertEquals(480, projection.activeEvents[0].startMinute)
+        assertEquals(720, projection.activeEvents[0].endMinute)
+        assertEquals(0, projection.activeEvents[0].ringLevel)
+        assertEquals(null, projection.activeEvents[0].gapFromPreviousMinutes)
+
+        // Second event: 2:00 PM - 9:00 PM -> 120m (2h) free gap from 12:00 PM to 2:00 PM
+        assertEquals(120, projection.activeEvents[1].gapFromPreviousMinutes)
+        assertEquals(0, projection.activeEvents[1].ringLevel)
+        assertFalse(projection.activeEvents[1].overlapsPrevious)
+
+        // Third event: 6:00 PM - 8:00 PM -> overlaps e2, assigned inner ring 1
+        assertTrue(projection.activeEvents[2].overlapsPrevious)
+        assertEquals(-180, projection.activeEvents[2].gapFromPreviousMinutes)
+        assertEquals(1, projection.activeEvents[2].ringLevel)
+
+        // Merged booked time = (8:00-12:00 = 4h) + (14:00-21:00 = 7h) = 11h = 660m
+        assertEquals(660, projection.totalBookedMinutes)
+        assertEquals("11h", ScheduleProjection.formatDuration(projection.totalBookedMinutes))
+        assertEquals("8:00 AM", ScheduleProjection.formatMinuteOfDay(480))
+    }
+
+    @Test
+    fun dashboardProjection_identifiesLiveUpcomingCompletedAndWeeklyCounts() {
+        val today = LocalDate.of(2026, 12, 21)
+        val now = LocalDateTime.of(today, LocalTime.of(14, 0))
+
+        val completedToday = EventBooking(
+            id = "done",
+            title = "Morning Flag Ceremony",
+            status = EventStatus.CONFIRMED,
+            startTime = Formatters.localDateTimeToTimestamp(today, LocalTime.of(8, 0)),
+            endTime = Formatters.localDateTimeToTimestamp(today, LocalTime.of(11, 0))
+        )
+        val liveNow = EventBooking(
+            id = "live",
+            title = "Afternoon Summit",
+            status = EventStatus.CONFIRMED,
+            startTime = Formatters.localDateTimeToTimestamp(today, LocalTime.of(13, 0)),
+            endTime = Formatters.localDateTimeToTimestamp(today, LocalTime.of(15, 0))
+        )
+        val laterToday = EventBooking(
+            id = "later",
+            title = "Evening Fellowship",
+            status = EventStatus.TENTATIVE,
+            startTime = Formatters.localDateTimeToTimestamp(today, LocalTime.of(18, 0)),
+            endTime = Formatters.localDateTimeToTimestamp(today, LocalTime.of(20, 0))
+        )
+        val cancelledLive = EventBooking(
+            id = "cancelled",
+            title = "Cancelled Overlap",
+            status = EventStatus.CANCELLED,
+            startTime = Formatters.localDateTimeToTimestamp(today, LocalTime.of(13, 30)),
+            endTime = Formatters.localDateTimeToTimestamp(today, LocalTime.of(16, 0))
+        )
+        val nextWeekDay = EventBooking(
+            id = "next3",
+            title = "Christmas Eve Program",
+            status = EventStatus.TENTATIVE,
+            startTime = Formatters.localDateTimeToTimestamp(today.plusDays(3), LocalTime.of(10, 0)),
+            endTime = Formatters.localDateTimeToTimestamp(today.plusDays(3), LocalTime.of(14, 0))
+        )
+        val outside7Days = EventBooking(
+            id = "future",
+            title = "New Year Assembly",
+            status = EventStatus.CONFIRMED,
+            startTime = Formatters.localDateTimeToTimestamp(today.plusDays(10), LocalTime.of(9, 0)),
+            endTime = Formatters.localDateTimeToTimestamp(today.plusDays(10), LocalTime.of(12, 0))
+        )
+
+        val snapshot = DashboardProjection.build(
+            events = listOf(outside7Days, laterToday, cancelledLive, completedToday, nextWeekDay, liveNow),
+            now = now
+        )
+
+        assertEquals(3, snapshot.todayItems.size)
+        assertEquals(1, snapshot.completedTodayItems.size)
+        assertEquals(1, snapshot.liveNowItems.size)
+        assertEquals(1, snapshot.upcomingTodayItems.size)
+
+        val liveItem = snapshot.liveNowItems.first()
+        assertEquals("live", liveItem.event.id)
+        assertEquals(TodayEventPhase.LIVE, liveItem.phase)
+        assertEquals(0.5f, liveItem.progressFraction, 0.01f)
+        assertEquals(60L, liveItem.remainingMinutes)
+
+        assertEquals("later", snapshot.nextUpcomingEvent?.id)
+        assertEquals(240L, snapshot.minutesUntilNextUpcoming)
+
+        assertEquals(listOf("next3", "future"), snapshot.upcomingAfterToday.map { it.id })
+        assertEquals(4, snapshot.next7DaysCount)
+        assertEquals(5, snapshot.thisMonthCount)
+        assertEquals(2, snapshot.tentativeActiveCount)
     }
 }

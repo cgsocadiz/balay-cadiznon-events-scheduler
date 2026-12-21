@@ -8,7 +8,6 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.tasks.await
 
 class AppUpdateRepository(
     private val isFirebaseAvailable: Boolean
@@ -28,23 +27,6 @@ class AppUpdateRepository(
                     trySend(AppUpdateInfo.fromDocument(snapshot))
                 }
             awaitClose { registration.remove() }
-        }
-    }
-
-    suspend fun publishRelease(updateInfo: AppUpdateInfo): Result<Unit> {
-        val db = firestore
-            ?: return Result.failure(IllegalStateException("Firebase is not configured yet."))
-        if (!updateInfo.apkUrl.trim().startsWith("https://", ignoreCase = true)) {
-            return Result.failure(IllegalArgumentException("APK URL must start with https://"))
-        }
-        return try {
-            db.collection(AppUpdateInfo.COLLECTION_APP_CONFIG)
-                .document(AppUpdateInfo.DOC_ANDROID_RELEASE)
-                .set(updateInfo.toFirestoreMap())
-                .await()
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(Exception(e.localizedMessage ?: "Failed to publish update metadata."))
         }
     }
 }

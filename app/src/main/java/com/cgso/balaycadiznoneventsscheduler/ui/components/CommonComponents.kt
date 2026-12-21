@@ -161,9 +161,118 @@ fun EventSummaryCard(
     event: EventBooking,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    showDate: Boolean = true
+    showDate: Boolean = true,
+    compactHorizontal: Boolean = false
 ) {
-    val muted = LocalStatusColors.current.mutedText
+    val statusColors = LocalStatusColors.current
+    val muted = statusColors.mutedText
+    val timeText = if (showDate) {
+        Formatters.formatEventDateAndTime(event.startTime, event.endTime)
+    } else {
+        Formatters.formatEventTimeRange(event.startTime, event.endTime)
+    }
+
+    if (compactHorizontal) {
+        val accentColor = when {
+            event.status == com.cgso.balaycadiznoneventsscheduler.data.model.EventStatus.CANCELLED -> statusColors.cancelled.content
+            event.category == EventCategory.GOVERNMENT -> statusColors.government.content
+            else -> statusColors.privateEvent.content
+        }
+        SaaSCard(
+            modifier = modifier,
+            onClick = onClick,
+            contentPadding = 12
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .width(4.dp)
+                        .height(42.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(accentColor)
+                )
+
+                Column(
+                    modifier = Modifier.weight(1.35f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = event.title,
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = AppIcons.Clock,
+                            contentDescription = null,
+                            tint = muted,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = timeText,
+                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1
+                        )
+                        if (event.organizer.isNotBlank()) {
+                            Text(
+                                text = " • ${event.organizer}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = muted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+
+                FlowRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    EventStatusBadge(status = event.status)
+                    EventCategoryBadge(category = event.category)
+                    PaymentStatusBadge(paymentStatus = event.paymentStatus)
+                    if (event.category == EventCategory.PRIVATE || event.amountDue > 0.0) {
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant
+                        ) {
+                            Text(
+                                text = "${Formatters.formatPeso(event.amountPaid)} / ${Formatters.formatPeso(event.amountDue)}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                    if (!event.orNumber.isNullOrBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant
+                        ) {
+                            Text(
+                                text = "OR# ${event.orNumber}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
+
     SaaSCard(
         modifier = modifier,
         onClick = onClick,
@@ -206,11 +315,7 @@ fun EventSummaryCard(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = if (showDate) {
-                    Formatters.formatEventDateAndTime(event.startTime, event.endTime)
-                } else {
-                    Formatters.formatEventTimeRange(event.startTime, event.endTime)
-                },
+                text = timeText,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,

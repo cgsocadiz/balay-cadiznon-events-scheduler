@@ -54,6 +54,7 @@ data class ScheduleUiState(
     val categoryFilter: EventCategory? = null,
     val statusFilter: EventStatus? = null,
     val paymentFilter: PaymentFilter = PaymentFilter.ALL,
+    val bookingsViewMode: BookingsViewMode = BookingsViewMode.CARDS,
     val isMutating: Boolean = false,
     val errorMessage: String? = null,
     val notification: AppNotification? = null,
@@ -229,12 +230,25 @@ class ScheduleViewModel(
         _uiState.update { it.copy(paymentFilter = filter) }
     }
 
+    fun onSelectBookingsViewMode(mode: BookingsViewMode) {
+        _uiState.update { it.copy(bookingsViewMode = mode) }
+    }
+
     fun onSelectDate(date: LocalDate?) {
         _uiState.update { current ->
             val toggled = if (current.selectedDate == date) null else date
             current.copy(
                 selectedDate = toggled,
                 selectedMonth = toggled?.let { YearMonth.from(it) } ?: current.selectedMonth
+            )
+        }
+    }
+
+    fun focusScheduleDate(date: LocalDate?) {
+        _uiState.update { current ->
+            current.copy(
+                selectedDate = date,
+                selectedMonth = date?.let { YearMonth.from(it) } ?: YearMonth.now()
             )
         }
     }
@@ -430,36 +444,6 @@ class ScheduleViewModel(
                             isMutating = false,
                             notification = AppNotification(
                                 message = error.message ?: "Failed to save venue settings.",
-                                tone = NotificationTone.ERROR
-                            )
-                        )
-                    }
-                }
-        }
-    }
-
-    fun publishAppUpdate(updateInfo: AppUpdateInfo, onSuccess: () -> Unit = {}) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isMutating = true) }
-            appUpdateRepository.publishRelease(updateInfo)
-                .onSuccess {
-                    _uiState.update {
-                        it.copy(
-                            isMutating = false,
-                            notification = AppNotification(
-                                message = "Published update v${updateInfo.latestVersionName} to CGSO team.",
-                                tone = NotificationTone.SUCCESS
-                            )
-                        )
-                    }
-                    onSuccess()
-                }
-                .onFailure { error ->
-                    _uiState.update {
-                        it.copy(
-                            isMutating = false,
-                            notification = AppNotification(
-                                message = error.message ?: "Failed to publish update.",
                                 tone = NotificationTone.ERROR
                             )
                         )

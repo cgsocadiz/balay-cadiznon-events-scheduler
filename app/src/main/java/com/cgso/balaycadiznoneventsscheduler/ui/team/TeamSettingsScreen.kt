@@ -40,7 +40,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.cgso.balaycadiznoneventsscheduler.data.model.AppUpdateInfo
 import com.cgso.balaycadiznoneventsscheduler.data.model.OfficeMember
 import com.cgso.balaycadiznoneventsscheduler.data.model.Venue
 import com.cgso.balaycadiznoneventsscheduler.ui.components.AppIcons
@@ -48,11 +47,9 @@ import com.cgso.balaycadiznoneventsscheduler.ui.components.CgsoLogoBadge
 import com.cgso.balaycadiznoneventsscheduler.ui.components.ConfirmModalDialog
 import com.cgso.balaycadiznoneventsscheduler.ui.components.MemberRoleBadge
 import com.cgso.balaycadiznoneventsscheduler.ui.components.SaaSCard
-import com.cgso.balaycadiznoneventsscheduler.ui.components.StatusBadge
 import com.cgso.balaycadiznoneventsscheduler.ui.components.ThemeModeSelector
 import com.cgso.balaycadiznoneventsscheduler.ui.components.ThemeToggleButton
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
-import com.cgso.balaycadiznoneventsscheduler.ui.updates.PublishUpdateDialog
 import com.cgso.balaycadiznoneventsscheduler.util.Formatters
 
 @Composable
@@ -60,21 +57,14 @@ fun TeamSettingsScreen(
     currentMember: OfficeMember,
     officeMembers: List<OfficeMember>,
     venue: Venue,
-    installedVersionName: String,
-    installedVersionCode: Long,
-    latestRelease: AppUpdateInfo?,
     isSaving: Boolean,
     onSaveVenue: (Venue, () -> Unit) -> Unit,
-    onOpenUpdateDialog: () -> Unit,
-    onPublishUpdate: (AppUpdateInfo, () -> Unit) -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showEditVenueDialog by remember { mutableStateOf(false) }
-    var showPublishUpdateDialog by remember { mutableStateOf(false) }
     var showSignOutConfirm by remember { mutableStateOf(false) }
     val statusColors = LocalStatusColors.current
-    val hasUpdate = latestRelease?.isNewerThan(installedVersionCode) == true
 
     Box(
         modifier = modifier
@@ -268,61 +258,6 @@ fun TeamSettingsScreen(
                 }
             }
 
-            // App Version & In-App Updates Card
-            item {
-                SaaSCard {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "App Updates",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = "Installed: v$installedVersionName",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = statusColors.mutedText
-                            )
-                        }
-                        StatusBadge(
-                            text = if (hasUpdate) "v${latestRelease.latestVersionName} Ready" else "Up to date",
-                            style = if (hasUpdate) statusColors.tentative else statusColors.confirmed
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        if (hasUpdate) {
-                            Button(
-                                onClick = onOpenUpdateDialog,
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("Update Now")
-                            }
-                        }
-                        if (currentMember.canManage) {
-                            OutlinedButton(
-                                onClick = { showPublishUpdateDialog = true },
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("Publish Update")
-                            }
-                        }
-                    }
-                }
-            }
-
             // CGSO Team Directory (Admin-only)
             if (currentMember.isAdmin) {
                 item {
@@ -393,18 +328,6 @@ fun TeamSettingsScreen(
                 onSaveVenue(updated) { showEditVenueDialog = false }
             },
             onDismiss = { showEditVenueDialog = false }
-        )
-    }
-
-    if (showPublishUpdateDialog) {
-        PublishUpdateDialog(
-            currentRelease = latestRelease,
-            installedVersionCode = installedVersionCode,
-            isSaving = isSaving,
-            onPublish = { info ->
-                onPublishUpdate(info) { showPublishUpdateDialog = false }
-            },
-            onDismiss = { showPublishUpdateDialog = false }
         )
     }
 

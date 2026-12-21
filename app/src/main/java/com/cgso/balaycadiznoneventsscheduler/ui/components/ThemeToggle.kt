@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,11 +37,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalThemeController
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScale
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScaleController
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.ThemeMode
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.UiScale
 
 /**
  * Compact sun/moon button for headers. Tapping flips between Light and Dark instantly.
- * Uses a 44dp touch target so it's comfortable on every screen size.
+ * Automatically scales its touch target and icon with [LocalUiScale].
  */
 @Composable
 fun ThemeToggleButton(
@@ -48,12 +52,13 @@ fun ThemeToggleButton(
     size: Dp = 44.dp
 ) {
     val controller = LocalThemeController.current
+    val uiScale = LocalUiScale.current
     val label = if (controller.isDark) "Switch to light mode" else "Switch to dark mode"
 
     Surface(
         onClick = { controller.toggle() },
         modifier = modifier
-            .size(size)
+            .size(uiScale.dp(size))
             .semantics { contentDescription = label },
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -69,7 +74,7 @@ fun ThemeToggleButton(
                 Icon(
                     imageVector = if (dark) AppIcons.Sun else AppIcons.Moon,
                     contentDescription = null,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(uiScale.iconDp(20.dp))
                 )
             }
         }
@@ -84,6 +89,7 @@ fun ThemeToggleButton(
 fun ThemeModeSelector(modifier: Modifier = Modifier) {
     val controller = LocalThemeController.current
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -92,8 +98,8 @@ fun ThemeModeSelector(modifier: Modifier = Modifier) {
         border = BorderStroke(1.dp, statusColors.cardBorder)
     ) {
         Row(
-            modifier = Modifier.padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            modifier = Modifier.padding(uiScale.dp(4.dp)),
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(4.dp))
         ) {
             ThemeMode.entries.forEach { mode ->
                 ThemeSegment(
@@ -112,6 +118,37 @@ fun ThemeModeSelector(modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * Three-way Small / Medium / Large display size selector for the entire app UI.
+ */
+@Composable
+fun UiScaleSelector(modifier: Modifier = Modifier) {
+    val controller = LocalUiScaleController.current
+    val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, statusColors.cardBorder)
+    ) {
+        Row(
+            modifier = Modifier.padding(uiScale.dp(4.dp)),
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(4.dp))
+        ) {
+            UiScale.entries.forEach { option ->
+                UiScaleSegment(
+                    option = option,
+                    selected = controller.scale == option,
+                    onClick = { controller.setScale(option) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun ThemeSegment(
     mode: ThemeMode,
@@ -120,6 +157,7 @@ private fun ThemeSegment(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val uiScale = LocalUiScale.current
     val containerColor by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.surface else Color.Transparent,
         animationSpec = tween(180, easing = FastOutSlowInEasing),
@@ -138,7 +176,7 @@ private fun ThemeSegment(
     Surface(
         onClick = onClick,
         modifier = modifier
-            .heightIn(min = 44.dp)
+            .heightIn(min = uiScale.dp(44.dp))
             .semantics {
                 role = Role.RadioButton
                 this.selected = selected
@@ -149,21 +187,91 @@ private fun ThemeSegment(
         border = if (selected) BorderStroke(1.dp, LocalStatusColors.current.cardBorder) else null
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+            modifier = Modifier.padding(
+                horizontal = uiScale.dp(8.dp),
+                vertical = uiScale.dp(10.dp)
+            ),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(uiScale.iconDp(16.dp))
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(uiScale.dp(6.dp)))
             Text(
                 text = mode.label,
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
                 ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun UiScaleSegment(
+    option: UiScale,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val uiScale = LocalUiScale.current
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.surface else Color.Transparent,
+        animationSpec = tween(180, easing = FastOutSlowInEasing),
+        label = "scaleSegmentBg"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        animationSpec = tween(180, easing = FastOutSlowInEasing),
+        label = "scaleSegmentFg"
+    )
+
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .heightIn(min = uiScale.dp(50.dp))
+            .semantics {
+                role = Role.RadioButton
+                this.selected = selected
+            },
+        shape = RoundedCornerShape(9.dp),
+        color = containerColor,
+        contentColor = contentColor,
+        border = if (selected) BorderStroke(1.dp, LocalStatusColors.current.cardBorder) else null
+    ) {
+        Column(
+            modifier = Modifier.padding(
+                horizontal = uiScale.dp(8.dp),
+                vertical = uiScale.dp(8.dp)
+            ),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = option.label,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = option.subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+                } else {
+                    LocalStatusColors.current.mutedText
+                },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

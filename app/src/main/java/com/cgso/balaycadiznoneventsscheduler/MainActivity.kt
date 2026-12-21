@@ -45,9 +45,13 @@ import com.cgso.balaycadiznoneventsscheduler.ui.navigation.MainAppScaffold
 import com.cgso.balaycadiznoneventsscheduler.ui.schedule.ScheduleViewModel
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.BalayCadiznonEventsSchedulerTheme
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalThemeController
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScale
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScaleController
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.ThemeController
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.ThemeMode
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.ThemePreferences
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.UiScaleController
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.UiScalePreferences
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -60,6 +64,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val context = LocalContext.current
             var themeMode by remember { mutableStateOf(ThemePreferences.load(context)) }
+            var uiScale by remember { mutableStateOf(UiScalePreferences.load(context)) }
             val systemDark = isSystemInDarkTheme()
             val isDark = when (themeMode) {
                 ThemeMode.SYSTEM -> systemDark
@@ -93,8 +98,22 @@ class MainActivity : ComponentActivity() {
                 )
             }
 
-            CompositionLocalProvider(LocalThemeController provides themeController) {
-                BalayCadiznonEventsSchedulerTheme(darkTheme = isDark) {
+            val uiScaleController = remember(uiScale) {
+                UiScaleController(
+                    scale = uiScale,
+                    setScale = { newScale ->
+                        uiScale = newScale
+                        UiScalePreferences.save(context, newScale)
+                    }
+                )
+            }
+
+            CompositionLocalProvider(
+                LocalThemeController provides themeController,
+                LocalUiScaleController provides uiScaleController,
+                LocalUiScale provides uiScale
+            ) {
+                BalayCadiznonEventsSchedulerTheme(darkTheme = isDark, uiScale = uiScale) {
                     BalayCadiznonRoot(container = container)
                 }
             }

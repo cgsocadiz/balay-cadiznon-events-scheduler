@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -68,6 +69,8 @@ import com.cgso.balaycadiznoneventsscheduler.ui.schedule.TodayEventPhase
 import com.cgso.balaycadiznoneventsscheduler.ui.schedule.TodayScheduleItem
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.BalayCadiznonEventsSchedulerTheme
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScale
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.UiScale
 import com.cgso.balaycadiznoneventsscheduler.util.Formatters
 import kotlinx.coroutines.delay
 import java.time.Duration
@@ -103,25 +106,27 @@ fun DashboardScreen(
         DashboardProjection.build(events = uiState.events, now = liveNow)
     }
 
+    val uiScale = LocalUiScale.current
+
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        val isWide = maxWidth >= 840.dp
-        val isTabletOrMedium = maxWidth >= 600.dp
+        val isWide = maxWidth >= if (uiScale == UiScale.LARGE) 920.dp else 840.dp
+        val useFourColumns = maxWidth >= if (uiScale == UiScale.LARGE) 740.dp else 600.dp
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(
-                    start = if (isWide) 20.dp else 16.dp,
-                    end = if (isWide) 20.dp else 16.dp,
-                    top = if (isWide) 16.dp else 12.dp,
-                    bottom = 96.dp
+                    start = uiScale.dp(if (isWide) 20.dp else 16.dp),
+                    end = uiScale.dp(if (isWide) 20.dp else 16.dp),
+                    top = uiScale.dp(if (isWide) 16.dp else 12.dp),
+                    bottom = uiScale.dp(96.dp)
                 ),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(uiScale.dp(14.dp))
         ) {
             DashboardHeader(
                 today = snapshot.today,
@@ -140,7 +145,7 @@ fun DashboardScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 48.dp),
+                        .padding(vertical = uiScale.dp(48.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(strokeWidth = 2.5.dp)
@@ -158,7 +163,7 @@ fun DashboardScreen(
                     snapshot = snapshot,
                     outstandingBalance = uiState.totalOutstandingBalance,
                     pendingAccountsCount = uiState.pendingPaymentsCount,
-                    useFourColumns = isTabletOrMedium,
+                    useFourColumns = useFourColumns,
                     onTodayClick = { onOpenScheduleForDate(snapshot.today) },
                     onWeekClick = { onOpenScheduleForDate(null) },
                     onPaymentsClick = onOpenPayments
@@ -167,7 +172,7 @@ fun DashboardScreen(
                 if (isWide) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(uiScale.dp(16.dp)),
                         verticalAlignment = Alignment.Top
                     ) {
                         TodayScheduleCard(
@@ -181,7 +186,7 @@ fun DashboardScreen(
 
                         Column(
                             modifier = Modifier.weight(0.85f),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                            verticalArrangement = Arrangement.spacedBy(uiScale.dp(14.dp))
                         ) {
                             UpcomingBookingsCard(
                                 upcomingEvents = snapshot.upcomingAfterToday,
@@ -221,6 +226,7 @@ private fun DashboardHeader(
     venueName: String,
     currentMember: OfficeMember
 ) {
+    val uiScale = LocalUiScale.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -229,7 +235,7 @@ private fun DashboardHeader(
         Row(
             modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(12.dp))
         ) {
             CgsoLogoBadge(
                 size = 42.dp,
@@ -253,10 +259,10 @@ private fun DashboardHeader(
                 )
             }
         }
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(uiScale.dp(8.dp)))
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp))
         ) {
             MemberRoleBadge(role = currentMember.role)
             ThemeToggleButton()
@@ -270,6 +276,7 @@ private fun DashboardErrorBanner(
     onRetry: () -> Unit
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.errorContainer,
@@ -277,15 +284,15 @@ private fun DashboardErrorBanner(
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = uiScale.dp(14.dp), vertical = uiScale.dp(12.dp)),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))
         ) {
             Icon(
                 imageVector = AppIcons.Warning,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onErrorContainer,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(uiScale.iconDp(18.dp))
             )
             Text(
                 text = message,
@@ -293,7 +300,10 @@ private fun DashboardErrorBanner(
                 color = MaterialTheme.colorScheme.onErrorContainer,
                 modifier = Modifier.weight(1f)
             )
-            TextButton(onClick = onRetry) {
+            TextButton(
+                onClick = onRetry,
+                modifier = Modifier.heightIn(min = uiScale.dp(38.dp))
+            ) {
                 Text(
                     text = "Retry",
                     color = MaterialTheme.colorScheme.onErrorContainer,
@@ -314,6 +324,7 @@ private fun LiveVenueHeroCard(
     onCreateEventClick: () -> Unit
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     val liveItems = snapshot.liveNowItems
 
     if (liveItems.isNotEmpty()) {
@@ -330,8 +341,8 @@ private fun LiveVenueHeroCard(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier.padding(uiScale.dp(16.dp)),
+                verticalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -343,13 +354,16 @@ private fun LiveVenueHeroCard(
                         color = statusColors.confirmed.content
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            modifier = Modifier.padding(
+                                horizontal = uiScale.dp(10.dp),
+                                vertical = uiScale.dp(4.dp)
+                            ),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(6.dp))
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(7.dp)
+                                    .size(uiScale.dp(7.dp))
                                     .clip(CircleShape)
                                     .background(Color.White)
                             )
@@ -374,12 +388,15 @@ private fun LiveVenueHeroCard(
                             text = "${ScheduleProjection.formatDuration(primaryLive.remainingMinutes.toInt())} left",
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             color = statusColors.confirmed.content,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(
+                                horizontal = uiScale.dp(10.dp),
+                                vertical = uiScale.dp(4.dp)
+                            )
                         )
                     }
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(uiScale.dp(4.dp))) {
                     Text(
                         text = liveEvent.title,
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
@@ -397,15 +414,15 @@ private fun LiveVenueHeroCard(
                 }
 
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(uiScale.dp(6.dp)),
+                    verticalArrangement = Arrangement.spacedBy(uiScale.dp(6.dp))
                 ) {
                     EventCategoryBadge(category = liveEvent.category)
                     EventStatusBadge(status = liveEvent.status)
                     PaymentStatusBadge(paymentStatus = liveEvent.paymentStatus)
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(uiScale.dp(5.dp))) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -426,7 +443,7 @@ private fun LiveVenueHeroCard(
                         progress = { primaryLive.progressFraction },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(7.dp)
+                            .height(uiScale.dp(7.dp))
                             .clip(RoundedCornerShape(999.dp)),
                         color = statusColors.confirmed.content,
                         trackColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
@@ -439,9 +456,10 @@ private fun LiveVenueHeroCard(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = uiScale.dp(36.dp))
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable { onEventClick(secondary.event.id) }
-                                .padding(vertical = 4.dp, horizontal = 2.dp),
+                                .padding(vertical = uiScale.dp(4.dp), horizontal = uiScale.dp(2.dp)),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -453,7 +471,7 @@ private fun LiveVenueHeroCard(
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f)
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(uiScale.dp(8.dp)))
                             Text(
                                 text = "${ScheduleProjection.formatDuration(secondary.remainingMinutes.toInt())} left",
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
@@ -483,13 +501,16 @@ private fun LiveVenueHeroCard(
                 color = MaterialTheme.colorScheme.primaryContainer
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(
+                        horizontal = uiScale.dp(10.dp),
+                        vertical = uiScale.dp(4.dp)
+                    ),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(uiScale.dp(6.dp))
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(7.dp)
+                            .size(uiScale.dp(7.dp))
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.primary)
                     )
@@ -516,13 +537,16 @@ private fun LiveVenueHeroCard(
                         text = chipLabel,
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(
+                            horizontal = uiScale.dp(10.dp),
+                            vertical = uiScale.dp(4.dp)
+                        )
                     )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
 
         if (nextEvent != null) {
             Text(
@@ -532,7 +556,7 @@ private fun LiveVenueHeroCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(3.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(3.dp)))
             Text(
                 text = "${nextEvent.organizer} • ${Formatters.formatEventDateAndTime(nextEvent.startTime, nextEvent.endTime)}",
                 style = MaterialTheme.typography.bodySmall,
@@ -552,7 +576,7 @@ private fun LiveVenueHeroCard(
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(2.dp)))
                     Text(
                         text = "Balay Cadiznon has no upcoming bookings scheduled.",
                         style = MaterialTheme.typography.bodySmall,
@@ -560,10 +584,11 @@ private fun LiveVenueHeroCard(
                     )
                 }
                 if (canManage) {
-                    Spacer(modifier = Modifier.width(12.dp))
+                    Spacer(modifier = Modifier.width(uiScale.dp(12.dp)))
                     Button(
                         onClick = onCreateEventClick,
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.heightIn(min = uiScale.dp(42.dp))
                     ) {
                         Text("New Event")
                     }
@@ -584,6 +609,7 @@ private fun DashboardKpiGrid(
     onPaymentsClick: () -> Unit
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     val todaySubtitle = if (snapshot.todayItems.isEmpty()) {
         "Clear schedule"
     } else {
@@ -603,7 +629,7 @@ private fun DashboardKpiGrid(
     if (useFourColumns) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(12.dp))
         ) {
             DashboardKpiCard(
                 label = "Today's Events",
@@ -638,10 +664,10 @@ private fun DashboardKpiGrid(
             )
         }
     } else {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))
             ) {
                 DashboardKpiCard(
                     label = "Today's Events",
@@ -661,7 +687,7 @@ private fun DashboardKpiGrid(
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))
             ) {
                 DashboardKpiCard(
                     label = "Pending Confirm",
@@ -693,6 +719,7 @@ private fun DashboardKpiCard(
     valueColor: Color = MaterialTheme.colorScheme.onSurface,
     onClick: (() -> Unit)? = null
 ) {
+    val uiScale = LocalUiScale.current
     SaaSCard(
         modifier = modifier,
         onClick = onClick,
@@ -705,7 +732,7 @@ private fun DashboardKpiCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(6.dp)))
         Text(
             text = value,
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
@@ -713,7 +740,7 @@ private fun DashboardKpiCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(2.dp)))
         Text(
             text = subtitle,
             style = MaterialTheme.typography.bodySmall,
@@ -734,6 +761,7 @@ private fun TodayScheduleCard(
     modifier: Modifier = Modifier
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
 
     SaaSCard(modifier = modifier, contentPadding = 16) {
         Row(
@@ -744,13 +772,13 @@ private fun TodayScheduleCard(
             Row(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp))
             ) {
                 Text(
                     text = "Today's Overall Schedule",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
@@ -762,20 +790,24 @@ private fun TodayScheduleCard(
                         text = snapshot.todayItems.size.toString(),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        modifier = Modifier.padding(
+                            horizontal = uiScale.dp(8.dp),
+                            vertical = uiScale.dp(2.dp)
+                        )
                     )
                 }
             }
 
             TextButton(
                 onClick = onOpenCalendar,
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                contentPadding = PaddingValues(horizontal = uiScale.dp(8.dp), vertical = uiScale.dp(2.dp)),
+                modifier = Modifier.heightIn(min = uiScale.dp(38.dp))
             ) {
                 Text("Calendar →", style = MaterialTheme.typography.labelLarge)
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
 
         if (snapshot.todayItems.isEmpty()) {
             Surface(
@@ -787,9 +819,9 @@ private fun TodayScheduleCard(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(20.dp),
+                        .padding(uiScale.dp(20.dp)),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(uiScale.dp(6.dp))
                 ) {
                     Text(
                         text = "No events scheduled for today",
@@ -802,10 +834,11 @@ private fun TodayScheduleCard(
                         color = statusColors.mutedText
                     )
                     if (canManage) {
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(uiScale.dp(4.dp)))
                         OutlinedButton(
                             onClick = onCreateEventClick,
-                            shape = RoundedCornerShape(10.dp)
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.heightIn(min = uiScale.dp(40.dp))
                         ) {
                             Text("Schedule Event")
                         }
@@ -813,7 +846,7 @@ private fun TodayScheduleCard(
                 }
             }
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))) {
                 snapshot.todayItems.forEach { item ->
                     TodayScheduleRow(
                         item = item,
@@ -832,6 +865,7 @@ private fun TodayScheduleRow(
     onClick: () -> Unit
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     val event = item.event
     val startTime = Formatters.formatTime(event.startLocalDateTime().toLocalTime())
     val endTime = Formatters.formatTime(event.endLocalDateTime().toLocalTime())
@@ -888,21 +922,24 @@ private fun TodayScheduleRow(
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.padding(
+                horizontal = uiScale.dp(12.dp),
+                vertical = uiScale.dp(10.dp)
+            ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))
         ) {
             Box(
                 modifier = Modifier
-                    .width(4.dp)
-                    .height(44.dp)
+                    .width(uiScale.dp(4.dp))
+                    .height(uiScale.dp(44.dp))
                     .clip(RoundedCornerShape(999.dp))
                     .background(accentColor)
             )
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(uiScale.dp(4.dp))
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -917,7 +954,7 @@ private fun TodayScheduleRow(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(uiScale.dp(8.dp)))
                     Surface(
                         shape = RoundedCornerShape(999.dp),
                         color = phaseContainer
@@ -926,7 +963,10 @@ private fun TodayScheduleRow(
                             text = phaseLabel,
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             color = phaseContent,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            modifier = Modifier.padding(
+                                horizontal = uiScale.dp(8.dp),
+                                vertical = uiScale.dp(2.dp)
+                            )
                         )
                     }
                 }
@@ -940,8 +980,8 @@ private fun TodayScheduleRow(
                 )
 
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(uiScale.dp(6.dp)),
+                    verticalArrangement = Arrangement.spacedBy(uiScale.dp(4.dp))
                 ) {
                     EventCategoryBadge(category = event.category)
                     EventStatusBadge(status = event.status)
@@ -959,6 +999,7 @@ private fun UpcomingBookingsCard(
     onOpenSchedule: () -> Unit
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
 
     SaaSCard(contentPadding = 16) {
         Row(
@@ -973,13 +1014,14 @@ private fun UpcomingBookingsCard(
             )
             TextButton(
                 onClick = onOpenSchedule,
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                contentPadding = PaddingValues(horizontal = uiScale.dp(8.dp), vertical = uiScale.dp(2.dp)),
+                modifier = Modifier.heightIn(min = uiScale.dp(38.dp))
             ) {
                 Text("View All →", style = MaterialTheme.typography.labelLarge)
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(8.dp)))
 
         if (upcomingEvents.isEmpty()) {
             Text(
@@ -988,7 +1030,7 @@ private fun UpcomingBookingsCard(
                 color = statusColors.mutedText
             )
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp))) {
                 upcomingEvents.take(4).forEach { event ->
                     val dateChip = Formatters.formatShortDate(event.startLocalDate())
                     val timeRange = Formatters.formatEventTimeRange(event.startTime, event.endTime)
@@ -1000,9 +1042,12 @@ private fun UpcomingBookingsCard(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                            modifier = Modifier.padding(
+                                horizontal = uiScale.dp(10.dp),
+                                vertical = uiScale.dp(9.dp)
+                            ),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
@@ -1012,7 +1057,10 @@ private fun UpcomingBookingsCard(
                                     text = dateChip,
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                                    modifier = Modifier.padding(
+                                        horizontal = uiScale.dp(8.dp),
+                                        vertical = uiScale.dp(5.dp)
+                                    )
                                 )
                             }
                             Column(modifier = Modifier.weight(1f)) {
@@ -1045,6 +1093,7 @@ private fun VenueCollectionSnapshotCard(
     uiState: ScheduleUiState
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     val collected = uiState.totalCollected
     val outstanding = uiState.totalOutstandingBalance
     val totalBilled = collected + outstanding
@@ -1070,7 +1119,7 @@ private fun VenueCollectionSnapshotCard(
             color = MaterialTheme.colorScheme.onSurface
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1087,12 +1136,12 @@ private fun VenueCollectionSnapshotCard(
                 color = if (outstanding > 0.0) statusColors.unpaid.content else statusColors.mutedText
             )
         }
-        Spacer(modifier = Modifier.height(5.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(5.dp)))
         LinearProgressIndicator(
             progress = { collectionFraction },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(7.dp)
+                .height(uiScale.dp(7.dp))
                 .clip(RoundedCornerShape(999.dp)),
             color = statusColors.paid.content,
             trackColor = if (outstanding > 0.0) {
@@ -1102,7 +1151,7 @@ private fun VenueCollectionSnapshotCard(
             }
         )
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1119,20 +1168,20 @@ private fun VenueCollectionSnapshotCard(
                 color = statusColors.privateEvent.content
             )
         }
-        Spacer(modifier = Modifier.height(5.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(5.dp)))
         LinearProgressIndicator(
             progress = { govFraction },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(7.dp)
+                .height(uiScale.dp(7.dp))
                 .clip(RoundedCornerShape(999.dp)),
             color = statusColors.government.content,
             trackColor = statusColors.privateEvent.content.copy(alpha = 0.35f)
         )
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
         HorizontalDivider(color = statusColors.cardBorder)
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1222,6 +1271,35 @@ private fun DashboardScreenPreview() {
     val today = LocalDate.of(2026, 12, 21)
     val now = LocalDateTime.of(today, LocalTime.of(14, 15))
     BalayCadiznonEventsSchedulerTheme {
+        DashboardScreen(
+            uiState = ScheduleUiState(
+                isLoading = false,
+                events = previewDashboardEvents(today),
+                venues = listOf(Venue.Default)
+            ),
+            currentMember = OfficeMember(
+                uid = "1",
+                fullName = "CGSO Admin",
+                email = "cgsocadiz@gmail.com",
+                role = MemberRole.ADMIN,
+                isActive = true
+            ),
+            onEventClick = {},
+            onOpenScheduleForDate = {},
+            onOpenPayments = {},
+            onCreateEventClick = {},
+            nowOverride = now
+        )
+    }
+}
+
+@Preview(name = "Dashboard Tablet Landscape Large", widthDp = 1280, heightDp = 800, showBackground = true)
+@Preview(name = "Dashboard Phone Large", widthDp = 411, heightDp = 891, showBackground = true)
+@Composable
+private fun DashboardScreenLargePreview() {
+    val today = LocalDate.of(2026, 12, 21)
+    val now = LocalDateTime.of(today, LocalTime.of(14, 15))
+    BalayCadiznonEventsSchedulerTheme(uiScale = UiScale.LARGE) {
         DashboardScreen(
             uiState = ScheduleUiState(
                 isLoading = false,

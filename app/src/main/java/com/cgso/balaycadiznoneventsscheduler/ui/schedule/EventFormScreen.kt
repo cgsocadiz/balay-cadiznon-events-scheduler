@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -71,6 +72,8 @@ import com.cgso.balaycadiznoneventsscheduler.ui.components.StatusBadge
 import com.cgso.balaycadiznoneventsscheduler.ui.components.TimePickerModal
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.BalayCadiznonEventsSchedulerTheme
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScale
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.UiScale
 import com.cgso.balaycadiznoneventsscheduler.util.Formatters
 import com.google.firebase.Timestamp
 import java.time.Duration
@@ -243,6 +246,8 @@ fun EventFormScreen(
         }
     }
 
+    val uiScale = LocalUiScale.current
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -252,11 +257,15 @@ fun EventFormScreen(
                         containerColor = MaterialTheme.colorScheme.background
                     ),
                     navigationIcon = {
-                        IconButton(onClick = onBack, enabled = !isSaving) {
+                        IconButton(
+                            onClick = onBack,
+                            enabled = !isSaving,
+                            modifier = Modifier.size(uiScale.dp(48.dp))
+                        ) {
                             Icon(
                                 imageVector = AppIcons.ArrowBack,
                                 contentDescription = "Back",
-                                modifier = Modifier.size(22.dp)
+                                modifier = Modifier.size(uiScale.iconDp(22.dp))
                             )
                         }
                     },
@@ -280,7 +289,7 @@ fun EventFormScreen(
                     actions = {
                         EventCategoryBadge(
                             category = category,
-                            modifier = Modifier.padding(end = 16.dp)
+                            modifier = Modifier.padding(end = uiScale.dp(16.dp))
                         )
                     }
                 )
@@ -296,17 +305,17 @@ fun EventFormScreen(
                 .imePadding(),
             contentAlignment = Alignment.TopCenter
         ) {
-            val isWide = maxWidth >= 840.dp
+            val isWide = maxWidth >= if (uiScale == UiScale.LARGE) 920.dp else 840.dp
             val isMedium = maxWidth >= 600.dp
 
             if (isWide) {
                 // Tablet Landscape / Expanded: balanced two-column layout utilizing side space
                 Row(
                     modifier = Modifier
-                        .widthIn(max = 1240.dp)
+                        .widthIn(max = uiScale.dp(1240.dp))
                         .fillMaxSize()
-                        .padding(horizontal = 24.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                        .padding(horizontal = uiScale.dp(24.dp), vertical = uiScale.dp(14.dp)),
+                    horizontalArrangement = Arrangement.spacedBy(uiScale.dp(20.dp)),
                     verticalAlignment = Alignment.Top
                 ) {
                     // Primary Pane (Left): Event Identity & Setup Notes
@@ -315,7 +324,7 @@ fun EventFormScreen(
                             .weight(1.08f)
                             .fillMaxHeight()
                             .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(uiScale.dp(14.dp))
                     ) {
                         EventInformationCard(
                             title = title,
@@ -338,7 +347,7 @@ fun EventFormScreen(
                             onNotesChange = { notes = it }
                         )
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(uiScale.dp(8.dp)))
                     }
 
                     // Secondary Pane (Right): Schedule, Payment & Primary Action
@@ -347,7 +356,7 @@ fun EventFormScreen(
                             .weight(0.92f)
                             .fillMaxHeight()
                             .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(uiScale.dp(14.dp))
                     ) {
                         ScheduleDetailsCard(
                             venueName = venue.name,
@@ -394,21 +403,21 @@ fun EventFormScreen(
                             onSave = ::handleSaveClick
                         )
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(uiScale.dp(8.dp)))
                     }
                 }
             } else {
                 // Tablet Portrait (600–839dp) & Phone (<600dp)
                 Column(
                     modifier = Modifier
-                        .widthIn(max = 760.dp)
+                        .widthIn(max = uiScale.dp(760.dp))
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                         .padding(
-                            horizontal = if (isMedium) 20.dp else 16.dp,
-                            vertical = 12.dp
+                            horizontal = uiScale.dp(if (isMedium) 20.dp else 16.dp),
+                            vertical = uiScale.dp(12.dp)
                         ),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    verticalArrangement = Arrangement.spacedBy(uiScale.dp(14.dp))
                 ) {
                     EventInformationCard(
                         title = title,
@@ -476,7 +485,7 @@ fun EventFormScreen(
                         onSave = ::handleSaveClick
                     )
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(20.dp)))
                 }
             }
         }
@@ -550,6 +559,7 @@ private fun FormSectionHeader(
     subtitle: String? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
+    val uiScale = LocalUiScale.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -561,7 +571,7 @@ private fun FormSectionHeader(
         ) {
             Box(
                 modifier = Modifier
-                    .size(26.dp)
+                    .size(uiScale.dp(26.dp))
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
@@ -572,7 +582,7 @@ private fun FormSectionHeader(
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(uiScale.dp(10.dp)))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
@@ -593,7 +603,7 @@ private fun FormSectionHeader(
             }
         }
         if (trailing != null) {
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(uiScale.dp(8.dp)))
             trailing()
         }
     }
@@ -614,6 +624,7 @@ private fun EventInformationCard(
     onCategorySelected: (EventCategory) -> Unit,
     onStatusSelected: (EventStatus) -> Unit
 ) {
+    val uiScale = LocalUiScale.current
     SaaSCard(contentPadding = 16) {
         FormSectionHeader(
             stepNumber = 1,
@@ -627,7 +638,7 @@ private fun EventInformationCard(
                 )
             }
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
 
         OutlinedTextField(
             value = title,
@@ -638,12 +649,12 @@ private fun EventInformationCard(
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
 
         if (useTwoColumns) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(uiScale.dp(12.dp))
             ) {
                 OutlinedTextField(
                     value = organizer,
@@ -674,7 +685,7 @@ private fun EventInformationCard(
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
             )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
             OutlinedTextField(
                 value = contactInfo,
                 onValueChange = onContactInfoChange,
@@ -686,14 +697,14 @@ private fun EventInformationCard(
             )
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
         HorizontalDivider(color = LocalStatusColors.current.cardBorder)
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
 
         if (useTwoColumns) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(uiScale.dp(16.dp)),
                 verticalAlignment = Alignment.Top
             ) {
                 Column(modifier = Modifier.weight(0.95f)) {
@@ -702,13 +713,14 @@ private fun EventInformationCard(
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Spacer(modifier = Modifier.height(uiScale.dp(6.dp)))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp))) {
                         EventCategory.entries.forEach { cat ->
                             FilterChip(
                                 selected = category == cat,
                                 onClick = { onCategorySelected(cat) },
-                                label = { Text(cat.label) }
+                                label = { Text(cat.label) },
+                                modifier = Modifier.heightIn(min = uiScale.dp(34.dp))
                             )
                         }
                     }
@@ -719,13 +731,14 @@ private fun EventInformationCard(
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Spacer(modifier = Modifier.height(uiScale.dp(6.dp)))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp))) {
                         EventStatus.entries.forEach { st ->
                             FilterChip(
                                 selected = status == st,
                                 onClick = { onStatusSelected(st) },
-                                label = { Text(st.label) }
+                                label = { Text(st.label) },
+                                modifier = Modifier.heightIn(min = uiScale.dp(34.dp))
                             )
                         }
                     }
@@ -737,30 +750,32 @@ private fun EventInformationCard(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(6.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Spacer(modifier = Modifier.height(uiScale.dp(6.dp)))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp))) {
                 EventCategory.entries.forEach { cat ->
                     FilterChip(
                         selected = category == cat,
                         onClick = { onCategorySelected(cat) },
-                        label = { Text(cat.label) }
+                        label = { Text(cat.label) },
+                        modifier = Modifier.heightIn(min = uiScale.dp(34.dp))
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
             Text(
                 text = "Booking Status",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(6.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Spacer(modifier = Modifier.height(uiScale.dp(6.dp)))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp))) {
                 EventStatus.entries.forEach { st ->
                     FilterChip(
                         selected = status == st,
                         onClick = { onStatusSelected(st) },
-                        label = { Text(st.label) }
+                        label = { Text(st.label) },
+                        modifier = Modifier.heightIn(min = uiScale.dp(34.dp))
                     )
                 }
             }
@@ -781,6 +796,7 @@ private fun ScheduleDetailsCard(
     onOpenPicker: (String) -> Unit
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     val durationMinutes = remember(startDate, startTime, endDate, endTime) {
         Duration.between(
             LocalDateTime.of(startDate, startTime),
@@ -803,12 +819,12 @@ private fun ScheduleDetailsCard(
                 )
             }
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
 
         if (sideBySidePickers) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                horizontalArrangement = Arrangement.spacedBy(uiScale.dp(14.dp))
             ) {
                 ScheduleEndpointGroup(
                     label = "Start",
@@ -835,7 +851,7 @@ private fun ScheduleDetailsCard(
                 onPickDate = { onOpenPicker("startDate") },
                 onPickTime = { onOpenPicker("startTime") }
             )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
             ScheduleEndpointGroup(
                 label = "End",
                 date = endDate,
@@ -846,7 +862,7 @@ private fun ScheduleDetailsCard(
         }
 
         if (conflicts.isNotEmpty() && status != EventStatus.CANCELLED) {
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
             val warnStyle = statusColors.tentative
             Surface(
                 shape = RoundedCornerShape(10.dp),
@@ -855,16 +871,16 @@ private fun ScheduleDetailsCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.padding(uiScale.dp(12.dp)),
                     verticalAlignment = Alignment.Top
                 ) {
                     Icon(
                         imageVector = AppIcons.Warning,
                         contentDescription = null,
                         tint = warnStyle.content,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(uiScale.iconDp(18.dp))
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(uiScale.dp(8.dp)))
                     Column {
                         Text(
                             text = "Schedule Conflict Detected (${conflicts.size})",
@@ -894,16 +910,17 @@ private fun ScheduleEndpointGroup(
     onPickTime: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val uiScale = LocalUiScale.current
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
             color = LocalStatusColors.current.mutedText
         )
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(6.dp)))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp))
         ) {
             PickerButton(
                 text = Formatters.formatDate(date),
@@ -928,18 +945,19 @@ private fun PickerButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val uiScale = LocalUiScale.current
     OutlinedButton(
         onClick = onClick,
         shape = RoundedCornerShape(10.dp),
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-        modifier = modifier
+        contentPadding = PaddingValues(horizontal = uiScale.dp(10.dp), vertical = uiScale.dp(10.dp)),
+        modifier = modifier.heightIn(min = uiScale.dp(46.dp))
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(16.dp)
+            modifier = Modifier.size(uiScale.iconDp(16.dp))
         )
-        Spacer(modifier = Modifier.width(6.dp))
+        Spacer(modifier = Modifier.width(uiScale.dp(6.dp)))
         Text(
             text = text,
             maxLines = 1,
@@ -963,6 +981,7 @@ private fun PaymentDetailsCard(
     onOrNumberChange: (String) -> Unit
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     val dueValue = amountDueText.toDoubleOrNull() ?: 0.0
     val paidValue = amountPaidText.toDoubleOrNull() ?: 0.0
     val balanceValue = (dueValue - paidValue).coerceAtLeast(0.0)
@@ -996,26 +1015,27 @@ private fun PaymentDetailsCard(
                 }
             }
         )
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
 
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp)),
+            verticalArrangement = Arrangement.spacedBy(uiScale.dp(4.dp))
         ) {
             PaymentStatus.entries.forEach { pStatus ->
                 FilterChip(
                     selected = paymentStatus == pStatus,
                     onClick = { onPaymentStatusSelected(pStatus) },
-                    label = { Text(pStatus.label) }
+                    label = { Text(pStatus.label) },
+                    modifier = Modifier.heightIn(min = uiScale.dp(34.dp))
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))
         ) {
             OutlinedTextField(
                 value = amountDueText,
@@ -1045,7 +1065,7 @@ private fun PaymentDetailsCard(
             )
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
 
         OutlinedTextField(
             value = orNumber,
@@ -1066,6 +1086,7 @@ private fun AdditionalNotesCard(
     maxLines: Int,
     onNotesChange: (String) -> Unit
 ) {
+    val uiScale = LocalUiScale.current
     SaaSCard(contentPadding = 16) {
         FormSectionHeader(
             stepNumber = 4,
@@ -1079,7 +1100,7 @@ private fun AdditionalNotesCard(
                 )
             }
         )
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
         OutlinedTextField(
             value = notes,
             onValueChange = onNotesChange,
@@ -1101,7 +1122,8 @@ private fun FormActionsSection(
     onCancel: () -> Unit,
     onSave: () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val uiScale = LocalUiScale.current
+    Column(verticalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))) {
         if (!validationError.isNullOrBlank()) {
             Surface(
                 shape = RoundedCornerShape(10.dp),
@@ -1112,7 +1134,7 @@ private fun FormActionsSection(
                     text = validationError,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.padding(12.dp)
+                    modifier = Modifier.padding(uiScale.dp(12.dp))
                 )
             }
         }
@@ -1122,7 +1144,7 @@ private fun FormActionsSection(
         if (showSideBySideButtons) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(uiScale.dp(12.dp))
             ) {
                 OutlinedButton(
                     onClick = onCancel,
@@ -1130,7 +1152,7 @@ private fun FormActionsSection(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .weight(0.75f)
-                        .height(50.dp)
+                        .height(uiScale.dp(50.dp))
                 ) {
                     Text("Cancel")
                 }
@@ -1140,7 +1162,7 @@ private fun FormActionsSection(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .weight(1.45f)
-                        .height(50.dp)
+                        .height(uiScale.dp(50.dp))
                 ) {
                     SaveButtonContent(isSaving = isSaving, label = saveLabel)
                 }
@@ -1152,7 +1174,7 @@ private fun FormActionsSection(
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
+                    .height(uiScale.dp(50.dp))
             ) {
                 SaveButtonContent(isSaving = isSaving, label = saveLabel)
             }
@@ -1165,9 +1187,10 @@ private fun SaveButtonContent(
     isSaving: Boolean,
     label: String
 ) {
+    val uiScale = LocalUiScale.current
     if (isSaving) {
         CircularProgressIndicator(
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(uiScale.iconDp(20.dp)),
             strokeWidth = 2.dp,
             color = MaterialTheme.colorScheme.onPrimary
         )
@@ -1175,9 +1198,9 @@ private fun SaveButtonContent(
         Icon(
             imageVector = AppIcons.Check,
             contentDescription = null,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(uiScale.iconDp(18.dp))
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(uiScale.dp(8.dp)))
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge

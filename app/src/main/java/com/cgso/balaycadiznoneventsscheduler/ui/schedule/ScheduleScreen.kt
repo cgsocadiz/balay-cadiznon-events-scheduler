@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -51,7 +52,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.cgso.balaycadiznoneventsscheduler.data.model.EventBooking
 import com.cgso.balaycadiznoneventsscheduler.data.model.EventCategory
 import com.cgso.balaycadiznoneventsscheduler.data.model.EventStatus
@@ -68,6 +68,8 @@ import com.cgso.balaycadiznoneventsscheduler.ui.components.SummaryMetricCard
 import com.cgso.balaycadiznoneventsscheduler.ui.components.ThemeToggleButton
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.BalayCadiznonEventsSchedulerTheme
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScale
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.UiScale
 import com.cgso.balaycadiznoneventsscheduler.util.Formatters
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -92,6 +94,8 @@ fun ScheduleScreen(
     onRetry: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val uiScale = LocalUiScale.current
+
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
@@ -104,15 +108,15 @@ fun ScheduleScreen(
             Row(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(20.dp)
+                    .padding(horizontal = uiScale.dp(20.dp), vertical = uiScale.dp(16.dp)),
+                horizontalArrangement = Arrangement.spacedBy(uiScale.dp(20.dp))
             ) {
                 Column(
                     modifier = Modifier
                         .weight(1.05f)
                         .fillMaxHeight()
                         .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    verticalArrangement = Arrangement.spacedBy(uiScale.dp(14.dp))
                 ) {
                     ScheduleHeader(
                         venueName = uiState.primaryVenue.name,
@@ -133,7 +137,7 @@ fun ScheduleScreen(
                 LazyColumn(
                     modifier = Modifier.weight(1.15f),
                     contentPadding = PaddingValues(bottom = 96.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(uiScale.dp(12.dp))
                 ) {
                     item {
                         ScheduleSearchAndFilters(
@@ -159,12 +163,12 @@ fun ScheduleScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 12.dp,
+                    start = uiScale.dp(16.dp),
+                    end = uiScale.dp(16.dp),
+                    top = uiScale.dp(12.dp),
                     bottom = 96.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(uiScale.dp(12.dp))
             ) {
                 item {
                     ScheduleHeader(
@@ -366,6 +370,7 @@ private fun ScheduleHeader(
     venueName: String,
     currentMember: OfficeMember
 ) {
+    val uiScale = LocalUiScale.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -380,7 +385,7 @@ private fun ScheduleHeader(
                 cornerRadius = 11.dp,
                 innerPadding = 3.dp
             )
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(uiScale.dp(10.dp)))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = venueName,
@@ -396,9 +401,9 @@ private fun ScheduleHeader(
                 )
             }
         }
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(uiScale.dp(8.dp)))
         MemberRoleBadge(role = currentMember.role)
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(uiScale.dp(8.dp)))
         ThemeToggleButton(size = 40.dp)
     }
 }
@@ -406,9 +411,10 @@ private fun ScheduleHeader(
 @Composable
 private fun ScheduleMetricsRow(uiState: ScheduleUiState) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))
     ) {
         SummaryMetricCard(
             label = "Upcoming",
@@ -445,6 +451,7 @@ private fun MonthCalendarCard(
 ) {
     val today = LocalDate.now()
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     val firstDayOfMonth = selectedMonth.atDay(1)
     val daysInMonth = selectedMonth.lengthOfMonth()
     // Sunday = 0 .. Saturday = 6
@@ -471,12 +478,12 @@ private fun MonthCalendarCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(
                     onClick = { onChangeMonth(-1) },
-                    modifier = Modifier.size(34.dp)
+                    modifier = Modifier.size(uiScale.dp(34.dp))
                 ) {
                     Icon(
                         imageVector = AppIcons.ChevronLeft,
                         contentDescription = "Previous month",
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(uiScale.iconDp(18.dp))
                     )
                 }
                 Text(
@@ -486,12 +493,12 @@ private fun MonthCalendarCard(
                 )
                 IconButton(
                     onClick = { onChangeMonth(1) },
-                    modifier = Modifier.size(34.dp)
+                    modifier = Modifier.size(uiScale.dp(34.dp))
                 ) {
                     Icon(
                         imageVector = AppIcons.ChevronRight,
                         contentDescription = "Next month",
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(uiScale.iconDp(18.dp))
                     )
                 }
             }
@@ -595,13 +602,14 @@ private fun MonthCalendarCard(
 
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val isCompactCell = maxWidth < 480.dp
-            val cellHeight = if (isCompactCell) 54.dp else 60.dp
+            val cellHeight = uiScale.dp(if (isCompactCell) 54.dp else 60.dp)
+            val cellGap = uiScale.dp(4.dp)
 
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(cellGap)) {
                 for (row in 0 until rows) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(cellGap)
                     ) {
                         for (col in 0 until 7) {
                             val cellIndex = row * 7 + col
@@ -631,13 +639,13 @@ private fun MonthCalendarCard(
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(8.dp)))
         HorizontalDivider(color = statusColors.cardBorder.copy(alpha = 0.7f))
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(6.dp)))
 
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.End),
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(14.dp), Alignment.End),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             LegendDot(color = statusColors.government.content, label = "Government")
@@ -664,9 +672,15 @@ private fun CalendarDayCell(
     modifier: Modifier = Modifier
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val hasEvents = dayEvents.isNotEmpty()
     val hasTentative = dayEvents.any { it.status == EventStatus.TENTATIVE }
+
+    // Keep phone calendar cells safe from crowding in Large while scaling full-size on tablets
+    val cellTextCap = if (isCompactCell) 1.24f else uiScale.textMultiplier
+    val dateFontSize = uiScale.sp(if (isCompactCell) 12f else 13.5f, maxMultiplier = cellTextCap)
+    val badgeFontSize = uiScale.sp(if (isCompactCell) 10f else 11.5f, maxMultiplier = cellTextCap)
 
     val cellBackground = when {
         isSelected -> MaterialTheme.colorScheme.primary
@@ -698,7 +712,10 @@ private fun CalendarDayCell(
                 shape = RoundedCornerShape(10.dp)
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = if (isCompactCell) 4.dp else 6.dp, vertical = if (isCompactCell) 4.dp else 6.dp),
+            .padding(
+                horizontal = uiScale.dp(if (isCompactCell) 4.dp else 6.dp),
+                vertical = uiScale.dp(if (isCompactCell) 4.dp else 6.dp)
+            ),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         // Top row: Day number + Total event count badge
@@ -709,9 +726,9 @@ private fun CalendarDayCell(
         ) {
             Text(
                 text = dayNumber.toString(),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = if (isSelected || isToday || hasEvents) FontWeight.Bold else FontWeight.Medium
-                ),
+                fontSize = dateFontSize,
+                lineHeight = dateFontSize * 1.15f,
+                fontWeight = if (isSelected || isToday || hasEvents) FontWeight.Bold else FontWeight.Medium,
                 color = when {
                     isSelected -> MaterialTheme.colorScheme.onPrimary
                     isToday -> MaterialTheme.colorScheme.onPrimaryContainer
@@ -722,7 +739,7 @@ private fun CalendarDayCell(
             if (hasEvents) {
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(uiScale.dp(6.dp)))
                         .background(
                             if (isSelected) {
                                 MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.24f)
@@ -731,15 +748,15 @@ private fun CalendarDayCell(
                             }
                         )
                         .padding(
-                            horizontal = if (isCompactCell) 5.dp else 6.dp,
-                            vertical = if (isCompactCell) 1.dp else 2.dp
+                            horizontal = uiScale.dp(if (isCompactCell) 5.dp else 6.dp, maxMultiplier = cellTextCap),
+                            vertical = uiScale.dp(if (isCompactCell) 1.dp else 2.dp, maxMultiplier = cellTextCap)
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = dayEvents.size.toString(),
-                        fontSize = if (isCompactCell) 10.sp else 11.sp,
-                        lineHeight = if (isCompactCell) 12.sp else 13.sp,
+                        fontSize = badgeFontSize,
+                        lineHeight = badgeFontSize * 1.15f,
                         fontWeight = FontWeight.Bold,
                         color = if (isSelected) {
                             MaterialTheme.colorScheme.onPrimary
@@ -755,7 +772,7 @@ private fun CalendarDayCell(
         if (hasEvents) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(if (isCompactCell) 2.dp else 3.dp),
+                horizontalArrangement = Arrangement.spacedBy(uiScale.dp(if (isCompactCell) 2.dp else 3.dp)),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 dayEvents.take(4).forEach { event ->
@@ -769,7 +786,7 @@ private fun CalendarDayCell(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(if (isCompactCell) 4.dp else 5.dp)
+                            .height(uiScale.dp(if (isCompactCell) 4.dp else 5.dp))
                             .clip(RoundedCornerShape(999.dp))
                             .background(barColor)
                     )
@@ -777,7 +794,7 @@ private fun CalendarDayCell(
                 if (hasTentative) {
                     Box(
                         modifier = Modifier
-                            .size(if (isCompactCell) 5.dp else 6.dp)
+                            .size(uiScale.dp(if (isCompactCell) 5.dp else 6.dp))
                             .clip(CircleShape)
                             .background(
                                 if (isSelected) MaterialTheme.colorScheme.onPrimary
@@ -795,14 +812,15 @@ private fun LegendDot(
     color: Color,
     label: String
 ) {
+    val uiScale = LocalUiScale.current
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
-                .size(7.dp)
+                .size(uiScale.dp(7.dp))
                 .clip(CircleShape)
                 .background(color)
         )
-        Spacer(modifier = Modifier.width(5.dp))
+        Spacer(modifier = Modifier.width(uiScale.dp(5.dp)))
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
@@ -819,7 +837,9 @@ private fun ScheduleSearchAndFilters(
     onSelectStatusFilter: (EventStatus?) -> Unit,
     onClearDateFilter: () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val uiScale = LocalUiScale.current
+    val chipMinHeight = uiScale.dp(34.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp))) {
         OutlinedTextField(
             value = uiState.searchQuery,
             onValueChange = onSearchQueryChange,
@@ -829,7 +849,7 @@ private fun ScheduleSearchAndFilters(
                 Icon(
                     imageVector = AppIcons.Search,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(uiScale.iconDp(18.dp))
                 )
             },
             trailingIcon = {
@@ -838,7 +858,7 @@ private fun ScheduleSearchAndFilters(
                         Icon(
                             imageVector = AppIcons.Close,
                             contentDescription = "Clear search",
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(uiScale.iconDp(18.dp))
                         )
                     }
                 }
@@ -851,13 +871,14 @@ private fun ScheduleSearchAndFilters(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp)),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (uiState.selectedDate != null) {
                 FilterChip(
                     selected = true,
                     onClick = onClearDateFilter,
+                    modifier = Modifier.heightIn(min = chipMinHeight),
                     label = { Text("${Formatters.formatShortDate(uiState.selectedDate)} ×") }
                 )
             }
@@ -867,6 +888,7 @@ private fun ScheduleSearchAndFilters(
                     onSelectCategoryFilter(null)
                     onSelectStatusFilter(null)
                 },
+                modifier = Modifier.heightIn(min = chipMinHeight),
                 label = { Text("All") }
             )
             FilterChip(
@@ -876,6 +898,7 @@ private fun ScheduleSearchAndFilters(
                         if (uiState.categoryFilter == EventCategory.GOVERNMENT) null else EventCategory.GOVERNMENT
                     )
                 },
+                modifier = Modifier.heightIn(min = chipMinHeight),
                 label = { Text("Government") }
             )
             FilterChip(
@@ -885,6 +908,7 @@ private fun ScheduleSearchAndFilters(
                         if (uiState.categoryFilter == EventCategory.PRIVATE) null else EventCategory.PRIVATE
                     )
                 },
+                modifier = Modifier.heightIn(min = chipMinHeight),
                 label = { Text("Private") }
             )
             FilterChip(
@@ -894,6 +918,7 @@ private fun ScheduleSearchAndFilters(
                         if (uiState.statusFilter == EventStatus.CONFIRMED) null else EventStatus.CONFIRMED
                     )
                 },
+                modifier = Modifier.heightIn(min = chipMinHeight),
                 label = { Text("Confirmed") }
             )
             FilterChip(
@@ -903,6 +928,7 @@ private fun ScheduleSearchAndFilters(
                         if (uiState.statusFilter == EventStatus.TENTATIVE) null else EventStatus.TENTATIVE
                     )
                 },
+                modifier = Modifier.heightIn(min = chipMinHeight),
                 label = { Text("Tentative") }
             )
         }
@@ -978,6 +1004,37 @@ private fun previewSampleEvents(): List<EventBooking> {
 private fun ScheduleScreenPreview() {
     val d1 = LocalDate.of(2026, 12, 21)
     BalayCadiznonEventsSchedulerTheme {
+        ScheduleScreen(
+            uiState = ScheduleUiState(
+                isLoading = false,
+                events = previewSampleEvents(),
+                selectedMonth = YearMonth.of(2026, 12),
+                selectedDate = d1
+            ),
+            currentMember = OfficeMember(
+                uid = "1",
+                fullName = "CGSO Admin",
+                email = "cgsocadiz@gmail.com",
+                role = MemberRole.ADMIN,
+                isActive = true
+            ),
+            onSelectDate = {},
+            onChangeMonth = {},
+            onResetToToday = {},
+            onSearchQueryChange = {},
+            onSelectCategoryFilter = {},
+            onSelectStatusFilter = {},
+            onEventClick = {},
+            onCreateEventClick = {}
+        )
+    }
+}
+
+@Preview(name = "Tablet Landscape Large Scale", widthDp = 1280, heightDp = 800, showBackground = true)
+@Composable
+private fun ScheduleScreenLargePreview() {
+    val d1 = LocalDate.of(2026, 12, 21)
+    BalayCadiznonEventsSchedulerTheme(uiScale = UiScale.LARGE) {
         ScheduleScreen(
             uiState = ScheduleUiState(
                 isLoading = false,

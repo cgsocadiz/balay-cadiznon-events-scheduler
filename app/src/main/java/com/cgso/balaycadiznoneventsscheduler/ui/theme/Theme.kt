@@ -6,6 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 
 private val DarkColorScheme = darkColorScheme(
@@ -61,15 +62,20 @@ val LocalStatusColors = staticCompositionLocalOf { LightStatusColors }
 @Composable
 fun BalayCadiznonEventsSchedulerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    uiScale: UiScale = LocalUiScale.current,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
     val statusColors = if (darkTheme) DarkStatusColors else LightStatusColors
+    val typography = remember(uiScale) { scaledTypography(uiScale) }
 
-    CompositionLocalProvider(LocalStatusColors provides statusColors) {
+    CompositionLocalProvider(
+        LocalStatusColors provides statusColors,
+        LocalUiScale provides uiScale
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = Typography,
+            typography = typography,
             content = content
         )
     }

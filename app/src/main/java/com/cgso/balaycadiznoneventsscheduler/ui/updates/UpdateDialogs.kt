@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -37,6 +39,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.cgso.balaycadiznoneventsscheduler.data.model.AppUpdateInfo
 import com.cgso.balaycadiznoneventsscheduler.ui.components.StatusBadge
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScale
 import com.cgso.balaycadiznoneventsscheduler.util.ApkDownloaderInstaller
 import kotlinx.coroutines.launch
 import java.io.File
@@ -53,6 +56,7 @@ fun InAppUpdateDialog(
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
 
     var isDownloading by remember(updateInfo.latestVersionCode, updateInfo.apkUrl) { mutableStateOf(false) }
     var progress by remember(updateInfo.latestVersionCode, updateInfo.apkUrl) { mutableStateOf<Float?>(null) }
@@ -100,11 +104,13 @@ fun InAppUpdateDialog(
         Surface(
             shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .widthIn(max = uiScale.dp(480.dp))
+                .fillMaxWidth()
         ) {
             Column(
                 modifier = Modifier
-                    .padding(20.dp)
+                    .padding(uiScale.dp(20.dp))
                     .verticalScroll(rememberScrollState())
             ) {
                 Row(
@@ -123,7 +129,7 @@ fun InAppUpdateDialog(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(6.dp)))
 
                 Text(
                     text = if (updateInfo.forceUpdate) {
@@ -135,7 +141,7 @@ fun InAppUpdateDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(6.dp)))
 
                 Text(
                     text = "Current: v$installedVersionName  ->  Latest: v${updateInfo.latestVersionName}",
@@ -144,19 +150,19 @@ fun InAppUpdateDialog(
                 )
 
                 if (updateInfo.releaseNotes.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
+                        Column(modifier = Modifier.padding(uiScale.dp(12.dp))) {
                             Text(
                                 text = "What's new",
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(uiScale.dp(4.dp)))
                             Text(
                                 text = updateInfo.releaseNotes,
                                 style = MaterialTheme.typography.bodySmall,
@@ -167,14 +173,14 @@ fun InAppUpdateDialog(
                 }
 
                 if (isDownloading) {
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(16.dp)))
                     val pct = progress?.let { (it * 100f).roundToInt() }
                     Text(
                         text = if (pct != null) "Downloading update... $pct%" else "Downloading update...",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(6.dp)))
                     if (progress != null) {
                         LinearProgressIndicator(
                             progress = { progress ?: 0f },
@@ -186,19 +192,19 @@ fun InAppUpdateDialog(
                 }
 
                 if (needsInstallPermission) {
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
                     Surface(
                         shape = RoundedCornerShape(10.dp),
                         color = statusColors.tentative.container,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
+                        Column(modifier = Modifier.padding(uiScale.dp(12.dp))) {
                             Text(
                                 text = "One-time permission needed",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = statusColors.tentative.content
                             )
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(uiScale.dp(4.dp)))
                             Text(
                                 text = "Tap 'Allow Permission' to enable installing updates for Balay Cadiznon, then return here and tap 'Install Update'.",
                                 style = MaterialTheme.typography.bodySmall,
@@ -209,7 +215,7 @@ fun InAppUpdateDialog(
                 }
 
                 if (!errorMessage.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
                     Surface(
                         shape = RoundedCornerShape(10.dp),
                         color = MaterialTheme.colorScheme.errorContainer,
@@ -219,22 +225,24 @@ fun InAppUpdateDialog(
                             text = errorMessage!!,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer,
-                            modifier = Modifier.padding(12.dp)
+                            modifier = Modifier.padding(uiScale.dp(12.dp))
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(18.dp)))
 
                 if (needsInstallPermission) {
                     OutlinedButton(
                         onClick = { ApkDownloaderInstaller.openInstallPermissionSettings(context) },
                         shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = uiScale.dp(42.dp))
                     ) {
                         Text("Allow Install Permission")
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(8.dp)))
                 }
 
                 if (!errorMessage.isNullOrBlank() && !isDownloading) {
@@ -244,11 +252,13 @@ fun InAppUpdateDialog(
                                 .onFailure { err -> errorMessage = err.message }
                         },
                         shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = uiScale.dp(42.dp))
                     ) {
                         Text("Open Download in Browser")
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(8.dp)))
                 }
 
                 Row(
@@ -256,7 +266,10 @@ fun InAppUpdateDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     if (!updateInfo.forceUpdate && !isDownloading) {
-                        TextButton(onClick = onDismiss) {
+                        TextButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.heightIn(min = uiScale.dp(42.dp))
+                        ) {
                             Text("Later")
                         }
                     }
@@ -292,7 +305,8 @@ fun InAppUpdateDialog(
                             }
                         },
                         enabled = !isDownloading,
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.heightIn(min = uiScale.dp(42.dp))
                     ) {
                         Text(
                             when {

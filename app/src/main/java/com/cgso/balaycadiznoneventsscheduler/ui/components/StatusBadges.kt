@@ -16,6 +16,7 @@ import com.cgso.balaycadiznoneventsscheduler.data.model.MemberRole
 import com.cgso.balaycadiznoneventsscheduler.data.model.PaymentStatus
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.BadgeStyle
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScale
 
 @Composable
 fun StatusBadge(
@@ -23,6 +24,7 @@ fun StatusBadge(
     style: BadgeStyle,
     modifier: Modifier = Modifier
 ) {
+    val uiScale = LocalUiScale.current
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(999.dp),
@@ -35,7 +37,10 @@ fun StatusBadge(
             color = style.content,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+            modifier = Modifier.padding(
+                horizontal = uiScale.dp(9.dp),
+                vertical = uiScale.dp(3.dp)
+            )
         )
     }
 }

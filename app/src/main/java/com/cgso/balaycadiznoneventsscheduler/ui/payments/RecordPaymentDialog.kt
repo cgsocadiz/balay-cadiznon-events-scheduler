@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -34,6 +36,7 @@ import com.cgso.balaycadiznoneventsscheduler.data.model.EventBooking
 import com.cgso.balaycadiznoneventsscheduler.data.model.PaymentStatus
 import com.cgso.balaycadiznoneventsscheduler.ui.components.DatePickerModal
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScale
 import com.cgso.balaycadiznoneventsscheduler.util.Formatters
 import com.google.firebase.Timestamp
 import java.time.LocalDate
@@ -73,15 +76,19 @@ fun RecordPaymentDialog(
     var showDatePicker by remember { mutableStateOf(false) }
     var validationError by remember { mutableStateOf<String?>(null) }
 
+    val uiScale = LocalUiScale.current
+
     Dialog(onDismissRequest = { if (!isSaving) onDismiss() }) {
         Surface(
             shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .widthIn(max = uiScale.dp(500.dp))
+                .fillMaxWidth()
         ) {
             Column(
                 modifier = Modifier
-                    .padding(20.dp)
+                    .padding(uiScale.dp(20.dp))
                     .verticalScroll(rememberScrollState())
             ) {
                 Text(
@@ -89,24 +96,24 @@ fun RecordPaymentDialog(
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(2.dp)))
                 Text(
                     text = event.title,
                     style = MaterialTheme.typography.bodySmall,
                     color = LocalStatusColors.current.mutedText
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(16.dp)))
 
                 Text(
                     text = "Payment Status",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(8.dp)))
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp)),
+                    verticalArrangement = Arrangement.spacedBy(uiScale.dp(4.dp))
                 ) {
                     PaymentStatus.entries.forEach { status ->
                         FilterChip(
@@ -133,16 +140,17 @@ fun RecordPaymentDialog(
                                 }
                                 validationError = null
                             },
-                            label = { Text(status.label) }
+                            label = { Text(status.label) },
+                            modifier = Modifier.heightIn(min = uiScale.dp(34.dp))
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))
                 ) {
                     OutlinedTextField(
                         value = amountDueText,
@@ -184,7 +192,7 @@ fun RecordPaymentDialog(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
 
                 OutlinedTextField(
                     value = orNumber,
@@ -196,7 +204,7 @@ fun RecordPaymentDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -205,7 +213,9 @@ fun RecordPaymentDialog(
                     OutlinedButton(
                         onClick = { showDatePicker = true },
                         shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = uiScale.dp(44.dp))
                     ) {
                         Text(
                             text = if (includePaymentDate) {
@@ -218,7 +228,7 @@ fun RecordPaymentDialog(
                 }
 
                 if (!validationError.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
                     Text(
                         text = validationError!!,
                         style = MaterialTheme.typography.bodySmall,
@@ -226,7 +236,7 @@ fun RecordPaymentDialog(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(18.dp)))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -234,7 +244,8 @@ fun RecordPaymentDialog(
                 ) {
                     TextButton(
                         onClick = onDismiss,
-                        enabled = !isSaving
+                        enabled = !isSaving,
+                        modifier = Modifier.heightIn(min = uiScale.dp(42.dp))
                     ) {
                         Text("Cancel")
                     }
@@ -260,7 +271,8 @@ fun RecordPaymentDialog(
                             )
                         },
                         enabled = !isSaving,
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.heightIn(min = uiScale.dp(42.dp))
                     ) {
                         Text(if (isSaving) "Saving…" else "Save Payment")
                     }

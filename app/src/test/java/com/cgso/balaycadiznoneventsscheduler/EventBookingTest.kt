@@ -9,7 +9,9 @@ import com.cgso.balaycadiznoneventsscheduler.data.model.PaymentStatus
 import com.cgso.balaycadiznoneventsscheduler.ui.schedule.DashboardProjection
 import com.cgso.balaycadiznoneventsscheduler.ui.schedule.ScheduleProjection
 import com.cgso.balaycadiznoneventsscheduler.ui.schedule.TodayEventPhase
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.UiScale
 import com.cgso.balaycadiznoneventsscheduler.util.Formatters
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -253,5 +255,29 @@ class EventBookingTest {
         assertEquals(4, snapshot.next7DaysCount)
         assertEquals(5, snapshot.thisMonthCount)
         assertEquals(2, snapshot.tentativeActiveCount)
+    }
+
+    @Test
+    fun uiScale_defaultsToSmallAndScalesMonotonicallyWithCap() {
+        assertEquals(UiScale.SMALL, UiScale.fromName(null))
+        assertEquals(UiScale.SMALL, UiScale.fromName("UNKNOWN"))
+        assertEquals(UiScale.MEDIUM, UiScale.fromName("MEDIUM"))
+        assertEquals(UiScale.LARGE, UiScale.fromName("LARGE"))
+
+        assertEquals(1.0f, UiScale.SMALL.textMultiplier, 0.0001f)
+        assertEquals(1.0f, UiScale.SMALL.dimenMultiplier, 0.0001f)
+        assertEquals(1.0f, UiScale.SMALL.iconMultiplier, 0.0001f)
+
+        assertTrue(UiScale.SMALL.dp(40.dp).value < UiScale.MEDIUM.dp(40.dp).value)
+        assertTrue(UiScale.MEDIUM.dp(40.dp).value < UiScale.LARGE.dp(40.dp).value)
+
+        assertTrue(UiScale.SMALL.iconDp(20.dp).value < UiScale.MEDIUM.iconDp(20.dp).value)
+        assertTrue(UiScale.MEDIUM.iconDp(20.dp).value < UiScale.LARGE.iconDp(20.dp).value)
+
+        assertTrue(UiScale.SMALL.sp(14f).value < UiScale.MEDIUM.sp(14f).value)
+        assertTrue(UiScale.MEDIUM.sp(14f).value < UiScale.LARGE.sp(14f).value)
+
+        // Respects maxMultiplier cap for compact phone layouts
+        assertEquals(14f * 1.24f, UiScale.LARGE.sp(14f, maxMultiplier = 1.24f).value, 0.001f)
     }
 }

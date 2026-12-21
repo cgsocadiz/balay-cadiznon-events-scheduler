@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -63,6 +64,8 @@ import com.cgso.balaycadiznoneventsscheduler.ui.components.SaaSCard
 import com.cgso.balaycadiznoneventsscheduler.ui.payments.RecordPaymentDialog
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.BalayCadiznonEventsSchedulerTheme
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScale
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.UiScale
 import com.cgso.balaycadiznoneventsscheduler.util.Formatters
 import com.google.firebase.Timestamp
 import java.time.Duration
@@ -92,6 +95,7 @@ fun EventDetailScreen(
     var showPaymentModal by remember { mutableStateOf(false) }
     var showCancelModal by remember { mutableStateOf(false) }
     var showDeleteModal by remember { mutableStateOf(false) }
+    val uiScale = LocalUiScale.current
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -101,11 +105,14 @@ fun EventDetailScreen(
                     containerColor = MaterialTheme.colorScheme.background
                 ),
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier.size(uiScale.dp(48.dp))
+                    ) {
                         Icon(
                             imageVector = AppIcons.ArrowBack,
                             contentDescription = "Back",
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(uiScale.iconDp(22.dp))
                         )
                     }
                 },
@@ -117,19 +124,27 @@ fun EventDetailScreen(
                 },
                 actions = {
                     if (canManage && event != null) {
-                        IconButton(onClick = onEdit, enabled = !isMutating) {
+                        IconButton(
+                            onClick = onEdit,
+                            enabled = !isMutating,
+                            modifier = Modifier.size(uiScale.dp(48.dp))
+                        ) {
                             Icon(
                                 imageVector = AppIcons.Edit,
                                 contentDescription = "Edit booking",
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(uiScale.iconDp(20.dp))
                             )
                         }
-                        IconButton(onClick = { showDeleteModal = true }, enabled = !isMutating) {
+                        IconButton(
+                            onClick = { showDeleteModal = true },
+                            enabled = !isMutating,
+                            modifier = Modifier.size(uiScale.dp(48.dp))
+                        ) {
                             Icon(
                                 imageVector = AppIcons.Delete,
                                 contentDescription = "Delete booking",
                                 tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(uiScale.iconDp(20.dp))
                             )
                         }
                     }
@@ -142,7 +157,7 @@ fun EventDetailScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .padding(24.dp),
+                    .padding(uiScale.dp(24.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -161,23 +176,23 @@ fun EventDetailScreen(
                 .padding(innerPadding),
             contentAlignment = Alignment.TopCenter
         ) {
-            val isWide = maxWidth >= 840.dp
+            val isWide = maxWidth >= if (uiScale == UiScale.LARGE) 920.dp else 840.dp
             val isMedium = maxWidth >= 540.dp
-            val useThreeColumnKpi = maxWidth >= 420.dp
+            val useThreeColumnKpi = maxWidth >= if (uiScale == UiScale.LARGE) 480.dp else 420.dp
 
             if (isWide) {
                 Row(
                     modifier = Modifier
-                        .widthIn(max = 1240.dp)
+                        .widthIn(max = uiScale.dp(1240.dp))
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 24.dp, vertical = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                        .padding(horizontal = uiScale.dp(24.dp), vertical = uiScale.dp(16.dp)),
+                    horizontalArrangement = Arrangement.spacedBy(uiScale.dp(20.dp)),
                     verticalAlignment = Alignment.Top
                 ) {
                     Column(
                         modifier = Modifier.weight(1.15f),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                        verticalArrangement = Arrangement.spacedBy(uiScale.dp(16.dp))
                     ) {
                         EventHeroOverviewCard(
                             event = event,
@@ -188,7 +203,7 @@ fun EventDetailScreen(
 
                     Column(
                         modifier = Modifier.weight(0.85f),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                        verticalArrangement = Arrangement.spacedBy(uiScale.dp(16.dp))
                     ) {
                         PaymentTrackingCard(
                             event = event,
@@ -210,11 +225,11 @@ fun EventDetailScreen(
             } else {
                 Column(
                     modifier = Modifier
-                        .widthIn(max = 760.dp)
+                        .widthIn(max = uiScale.dp(760.dp))
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                        .padding(horizontal = uiScale.dp(16.dp), vertical = uiScale.dp(12.dp)),
+                    verticalArrangement = Arrangement.spacedBy(uiScale.dp(14.dp))
                 ) {
                     EventHeroOverviewCard(
                         event = event,
@@ -236,7 +251,7 @@ fun EventDetailScreen(
                             onCancelClick = { showCancelModal = true }
                         )
                     }
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(16.dp)))
                 }
             }
         }
@@ -292,6 +307,7 @@ private fun EventHeroOverviewCard(
     useTwoColumnMeta: Boolean
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     val durationMinutes = remember(event.startTime, event.endTime) {
         Duration.between(event.startLocalDateTime(), event.endLocalDateTime())
             .toMinutes()
@@ -302,15 +318,15 @@ private fun EventHeroOverviewCard(
     SaaSCard(contentPadding = if (useWideTitle) 20 else 16) {
         // Hierarchy 1: Status & Classification Badges
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp)),
+            verticalArrangement = Arrangement.spacedBy(uiScale.dp(6.dp))
         ) {
             EventCategoryBadge(category = event.category)
             EventStatusBadge(status = event.status)
             PaymentStatusBadge(paymentStatus = event.paymentStatus)
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
 
         // Hierarchy 2: Primary Event Title + Venue
         Text(
@@ -323,17 +339,17 @@ private fun EventHeroOverviewCard(
             color = MaterialTheme.colorScheme.onSurface
         )
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(6.dp)))
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(6.dp))
         ) {
             Icon(
                 imageVector = AppIcons.Building,
                 contentDescription = null,
                 tint = statusColors.mutedText,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(uiScale.iconDp(16.dp))
             )
             Text(
                 text = event.venueName,
@@ -342,7 +358,7 @@ private fun EventHeroOverviewCard(
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(16.dp)))
 
         // Hierarchy 3: Highlighted Schedule Banner
         Surface(
@@ -354,13 +370,13 @@ private fun EventHeroOverviewCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(horizontal = uiScale.dp(14.dp), vertical = uiScale.dp(12.dp)),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(uiScale.dp(12.dp))
             ) {
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(uiScale.dp(36.dp))
                         .clip(RoundedCornerShape(10.dp))
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
                     contentAlignment = Alignment.Center
@@ -369,7 +385,7 @@ private fun EventHeroOverviewCard(
                         imageVector = AppIcons.Clock,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(uiScale.iconDp(18.dp))
                     )
                 }
 
@@ -379,7 +395,7 @@ private fun EventHeroOverviewCard(
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.primary
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(2.dp)))
                     Text(
                         text = Formatters.formatEventDateAndTime(event.startTime, event.endTime),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -397,14 +413,17 @@ private fun EventHeroOverviewCard(
                             text = ScheduleProjection.formatDuration(durationMinutes),
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(
+                                horizontal = uiScale.dp(10.dp),
+                                vertical = uiScale.dp(4.dp)
+                            )
                         )
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
 
         // Hierarchy 4: Organizer & Contact Metadata Tiles
         val contactText = event.contactInfo.takeIf { it.isNotBlank() } ?: "Not provided"
@@ -413,7 +432,7 @@ private fun EventHeroOverviewCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(uiScale.dp(12.dp))
             ) {
                 DetailInfoTile(
                     icon = AppIcons.Team,
@@ -434,7 +453,7 @@ private fun EventHeroOverviewCard(
                 )
             }
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))) {
                 DetailInfoTile(
                     icon = AppIcons.Team,
                     label = "Organizer / Client",
@@ -451,20 +470,20 @@ private fun EventHeroOverviewCard(
 
         // Hierarchy 5: Notes / Remarks
         if (event.notes.isNotBlank()) {
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                 border = BorderStroke(1.dp, statusColors.cardBorder),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(14.dp)) {
+                Column(modifier = Modifier.padding(uiScale.dp(14.dp))) {
                     Text(
                         text = "Notes & Setup Remarks",
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = statusColors.mutedText
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(4.dp)))
                     Text(
                         text = event.notes,
                         style = MaterialTheme.typography.bodyMedium,
@@ -485,6 +504,7 @@ private fun PaymentTrackingCard(
     onRecordPaymentClick: () -> Unit
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     val balanceColor = if (event.balanceDue > 0.0) {
         statusColors.unpaid.content
     } else {
@@ -505,12 +525,12 @@ private fun PaymentTrackingCard(
             PaymentStatusBadge(paymentStatus = event.paymentStatus)
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
 
         if (useThreeColumnKpi) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))
             ) {
                 FinancialKpiTile(
                     label = "Amount Due",
@@ -532,10 +552,10 @@ private fun PaymentTrackingCard(
                 )
             }
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp))) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp))
                 ) {
                     FinancialKpiTile(
                         label = "Amount Due",
@@ -562,7 +582,7 @@ private fun PaymentTrackingCard(
         if (event.amountDue > 0.0 && event.paymentStatus != PaymentStatus.EXEMPT && event.paymentStatus != PaymentStatus.WAIVED) {
             val fraction = (event.amountPaid / event.amountDue).toFloat().coerceIn(0f, 1f)
             val percent = (fraction * 100f).toInt()
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -579,23 +599,23 @@ private fun PaymentTrackingCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
-            Spacer(modifier = Modifier.height(5.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(5.dp)))
             LinearProgressIndicator(
                 progress = { fraction },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(6.dp)
+                    .height(uiScale.dp(6.dp))
                     .clip(RoundedCornerShape(999.dp)),
                 color = if (fraction >= 1f) statusColors.paid.content else MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant
             )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))
         ) {
             ReceiptFieldTile(
                 label = "Official Receipt #",
@@ -612,19 +632,21 @@ private fun PaymentTrackingCard(
         }
 
         if (canManage) {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(16.dp)))
             Button(
                 onClick = onRecordPaymentClick,
                 enabled = !isMutating,
                 shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = uiScale.dp(44.dp))
             ) {
                 Icon(
                     imageVector = AppIcons.Payments,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(uiScale.iconDp(18.dp))
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(uiScale.dp(8.dp)))
                 Text("Record / Update Payment")
             }
         }
@@ -640,6 +662,7 @@ private fun BookingStatusActionsCard(
     onCancelClick: () -> Unit
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
 
     SaaSCard(contentPadding = 18) {
         Text(
@@ -647,22 +670,23 @@ private fun BookingStatusActionsCard(
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(2.dp)))
         Text(
             text = "Update reservation confirmation or free this time slot.",
             style = MaterialTheme.typography.bodySmall,
             color = statusColors.mutedText
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp)),
+            verticalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp))
         ) {
             if (event.status != EventStatus.CONFIRMED) {
                 Button(
                     onClick = { onUpdateStatus(event, EventStatus.CONFIRMED) },
                     enabled = !isMutating,
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.heightIn(min = uiScale.dp(42.dp))
                 ) {
                     Text("Confirm Booking")
                 }
@@ -671,7 +695,8 @@ private fun BookingStatusActionsCard(
                 OutlinedButton(
                     onClick = { onUpdateStatus(event, EventStatus.TENTATIVE) },
                     enabled = !isMutating,
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.heightIn(min = uiScale.dp(42.dp))
                 ) {
                     Text("Mark Tentative")
                 }
@@ -684,7 +709,8 @@ private fun BookingStatusActionsCard(
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.55f)),
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error
-                    )
+                    ),
+                    modifier = Modifier.heightIn(min = uiScale.dp(42.dp))
                 ) {
                     Text("Cancel Event")
                 }
@@ -702,6 +728,7 @@ private fun DetailInfoTile(
     isMutedValue: Boolean = false
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
@@ -709,17 +736,17 @@ private fun DetailInfoTile(
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(uiScale.dp(12.dp)),
             verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = statusColors.mutedText,
                 modifier = Modifier
-                    .padding(top = 2.dp)
-                    .size(16.dp)
+                    .padding(top = uiScale.dp(2.dp))
+                    .size(uiScale.iconDp(16.dp))
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -727,7 +754,7 @@ private fun DetailInfoTile(
                     style = MaterialTheme.typography.labelSmall,
                     color = statusColors.mutedText
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(2.dp)))
                 Text(
                     text = value,
                     style = MaterialTheme.typography.bodyMedium.copy(
@@ -748,13 +775,14 @@ private fun FinancialKpiTile(
     modifier: Modifier = Modifier
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     Surface(
         shape = RoundedCornerShape(10.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f),
         border = BorderStroke(1.dp, statusColors.cardBorder),
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) {
+        Column(modifier = Modifier.padding(horizontal = uiScale.dp(10.dp), vertical = uiScale.dp(10.dp))) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
@@ -762,7 +790,7 @@ private fun FinancialKpiTile(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(3.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(3.dp)))
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
@@ -782,13 +810,14 @@ private fun ReceiptFieldTile(
     modifier: Modifier = Modifier
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     Surface(
         shape = RoundedCornerShape(10.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
         border = BorderStroke(1.dp, statusColors.cardBorder),
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+        Column(modifier = Modifier.padding(horizontal = uiScale.dp(10.dp), vertical = uiScale.dp(8.dp))) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
@@ -796,7 +825,7 @@ private fun ReceiptFieldTile(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(2.dp)))
             Text(
                 text = value,
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
@@ -833,6 +862,24 @@ private fun previewDetailEvent(): EventBooking {
 @Composable
 private fun EventDetailScreenPreview() {
     BalayCadiznonEventsSchedulerTheme {
+        EventDetailScreen(
+            event = previewDetailEvent(),
+            canManage = true,
+            isMutating = false,
+            onBack = {},
+            onEdit = {},
+            onUpdateStatus = { _, _ -> },
+            onRecordPayment = { _, _, _, _, _, _, _ -> },
+            onDelete = {}
+        )
+    }
+}
+
+@Preview(name = "Detail Tablet Landscape Large", widthDp = 1280, heightDp = 800, showBackground = true)
+@Preview(name = "Detail Phone Large", widthDp = 411, heightDp = 891, showBackground = true)
+@Composable
+private fun EventDetailScreenLargePreview() {
+    BalayCadiznonEventsSchedulerTheme(uiScale = UiScale.LARGE) {
         EventDetailScreen(
             event = previewDetailEvent(),
             canManage = true,

@@ -42,7 +42,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.cgso.balaycadiznoneventsscheduler.data.model.EventBooking
 import com.cgso.balaycadiznoneventsscheduler.data.model.EventCategory
 import com.cgso.balaycadiznoneventsscheduler.data.model.EventStatus
@@ -52,6 +51,7 @@ import com.cgso.balaycadiznoneventsscheduler.ui.components.EventStatusBadge
 import com.cgso.balaycadiznoneventsscheduler.ui.components.PaymentStatusBadge
 import com.cgso.balaycadiznoneventsscheduler.ui.components.SaaSCard
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScale
 import com.cgso.balaycadiznoneventsscheduler.util.Formatters
 import java.time.LocalDate
 import kotlin.math.cos
@@ -98,6 +98,7 @@ fun BookingsViewModeToggle(
     modifier: Modifier = Modifier
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(10.dp),
@@ -105,8 +106,8 @@ fun BookingsViewModeToggle(
         border = BorderStroke(1.dp, statusColors.cardBorder)
     ) {
         Row(
-            modifier = Modifier.padding(3.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.padding(uiScale.dp(3.dp)),
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(2.dp)),
             verticalAlignment = Alignment.CenterVertically
         ) {
             BookingsViewMode.entries.forEach { mode ->
@@ -125,15 +126,18 @@ fun BookingsViewModeToggle(
                         .clickable { onSelectMode(mode) }
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                        modifier = Modifier.padding(
+                            horizontal = uiScale.dp(9.dp),
+                            vertical = uiScale.dp(5.dp)
+                        ),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        horizontalArrangement = Arrangement.spacedBy(uiScale.dp(5.dp))
                     ) {
                         Icon(
                             imageVector = icon,
                             contentDescription = mode.label,
                             tint = if (isSelected) MaterialTheme.colorScheme.primary else statusColors.mutedText,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(uiScale.iconDp(14.dp))
                         )
                         Text(
                             text = mode.label,
@@ -380,6 +384,7 @@ private fun TimelineEventRow(
     onClick: () -> Unit
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -389,8 +394,8 @@ private fun TimelineEventRow(
         // Left Time Column
         Column(
             modifier = Modifier
-                .width(70.dp)
-                .padding(top = 6.dp, end = 6.dp),
+                .width(uiScale.dp(72.dp))
+                .padding(top = uiScale.dp(6.dp), end = uiScale.dp(6.dp)),
             horizontalAlignment = Alignment.End
         ) {
             Text(
@@ -414,7 +419,10 @@ private fun TimelineEventRow(
                     text = durationLabel,
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                     color = accentColor,
-                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                    modifier = Modifier.padding(
+                        horizontal = uiScale.dp(5.dp),
+                        vertical = uiScale.dp(1.dp)
+                    ),
                     maxLines = 1
                 )
             }
@@ -423,21 +431,21 @@ private fun TimelineEventRow(
         // Timeline Spine & Node
         Column(
             modifier = Modifier
-                .width(24.dp)
+                .width(uiScale.dp(24.dp))
                 .fillMaxHeight(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(6.dp)))
             Box(
                 modifier = Modifier
-                    .size(22.dp)
+                    .size(uiScale.dp(22.dp))
                     .clip(CircleShape)
                     .background(accentColor),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = sequenceNumber?.toString() ?: "×",
-                    fontSize = 11.sp,
+                    fontSize = uiScale.sp(11f),
                     fontWeight = FontWeight.Bold,
                     color = if (accentColor.luminance() > 0.55f) Color(0xFF0F172A) else Color.White
                 )
@@ -453,7 +461,7 @@ private fun TimelineEventRow(
             }
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(uiScale.dp(8.dp)))
 
         // Event Details Card
         SaaSCard(
@@ -747,9 +755,10 @@ private fun DayClockPieChart(
     val surfaceColor = MaterialTheme.colorScheme.surface
     val muted = LocalStatusColors.current.mutedText
 
+    val uiScale = LocalUiScale.current
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            modifier = Modifier.size(230.dp),
+            modifier = Modifier.size(uiScale.dp(230.dp, maxMultiplier = 1.24f)),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -976,6 +985,7 @@ private fun SequenceCompactRow(
     onClick: () -> Unit
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(10.dp),
@@ -984,20 +994,23 @@ private fun SequenceCompactRow(
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.padding(
+                horizontal = uiScale.dp(10.dp),
+                vertical = uiScale.dp(8.dp)
+            ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))
         ) {
             Box(
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(uiScale.dp(24.dp))
                     .clip(CircleShape)
                     .background(color),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = sequenceNumber.toString(),
-                    fontSize = 11.sp,
+                    fontSize = uiScale.sp(11f),
                     fontWeight = FontWeight.Bold,
                     color = if (color.luminance() > 0.55f) Color(0xFF0F172A) else Color.White
                 )

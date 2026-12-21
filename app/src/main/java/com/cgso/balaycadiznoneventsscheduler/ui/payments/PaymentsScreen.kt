@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -42,6 +43,7 @@ import com.cgso.balaycadiznoneventsscheduler.ui.components.SummaryMetricCard
 import com.cgso.balaycadiznoneventsscheduler.ui.schedule.PaymentFilter
 import com.cgso.balaycadiznoneventsscheduler.ui.schedule.ScheduleUiState
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScale
 import com.cgso.balaycadiznoneventsscheduler.util.Formatters
 import com.google.firebase.Timestamp
 
@@ -64,6 +66,7 @@ fun PaymentsScreen(
 ) {
     var activePaymentEvent by remember { mutableStateOf<EventBooking?>(null) }
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
 
     Box(
         modifier = modifier
@@ -73,15 +76,15 @@ fun PaymentsScreen(
     ) {
         LazyColumn(
             modifier = Modifier
-                .widthIn(max = 840.dp)
+                .widthIn(max = uiScale.dp(880.dp))
                 .fillMaxSize(),
             contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = 12.dp,
-                bottom = 96.dp
+                start = uiScale.dp(16.dp),
+                end = uiScale.dp(16.dp),
+                top = uiScale.dp(12.dp),
+                bottom = uiScale.dp(96.dp)
             ),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(uiScale.dp(12.dp))
         ) {
             item {
                 Column {
@@ -101,7 +104,7 @@ fun PaymentsScreen(
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(uiScale.dp(10.dp))
                 ) {
                     SummaryMetricCard(
                         label = "Collected",
@@ -129,13 +132,14 @@ fun PaymentsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(uiScale.dp(8.dp))
                 ) {
                     PaymentFilter.entries.forEach { filter ->
                         FilterChip(
                             selected = uiState.paymentFilter == filter,
                             onClick = { onSelectPaymentFilter(filter) },
-                            label = { Text(filter.label) }
+                            label = { Text(filter.label) },
+                            modifier = Modifier.heightIn(min = uiScale.dp(34.dp))
                         )
                     }
                 }
@@ -184,6 +188,7 @@ private fun PaymentLedgerCard(
     onRecordPaymentClick: () -> Unit
 ) {
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
 
     SaaSCard(onClick = onOpenDetails, contentPadding = 14) {
         Row(
@@ -199,7 +204,7 @@ private fun PaymentLedgerCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(2.dp)))
                 Text(
                     text = "${event.organizer} • ${Formatters.formatTimestampDate(event.startTime)}",
                     style = MaterialTheme.typography.bodySmall,
@@ -208,13 +213,13 @@ private fun PaymentLedgerCard(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(uiScale.dp(8.dp)))
             PaymentStatusBadge(paymentStatus = event.paymentStatus)
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
         HorizontalDivider(color = statusColors.cardBorder)
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -252,7 +257,7 @@ private fun PaymentLedgerCard(
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -265,7 +270,11 @@ private fun PaymentLedgerCard(
                 OutlinedButton(
                     onClick = onRecordPaymentClick,
                     shape = RoundedCornerShape(9.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                    contentPadding = PaddingValues(
+                        horizontal = uiScale.dp(12.dp),
+                        vertical = uiScale.dp(4.dp)
+                    ),
+                    modifier = Modifier.heightIn(min = uiScale.dp(38.dp))
                 ) {
                     Text(
                         text = if (event.paymentStatus.requiresCollection) "Record Payment" else "Update",

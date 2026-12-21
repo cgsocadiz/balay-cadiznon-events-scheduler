@@ -49,7 +49,9 @@ import com.cgso.balaycadiznoneventsscheduler.ui.components.MemberRoleBadge
 import com.cgso.balaycadiznoneventsscheduler.ui.components.SaaSCard
 import com.cgso.balaycadiznoneventsscheduler.ui.components.ThemeModeSelector
 import com.cgso.balaycadiznoneventsscheduler.ui.components.ThemeToggleButton
+import com.cgso.balaycadiznoneventsscheduler.ui.components.UiScaleSelector
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScale
 import com.cgso.balaycadiznoneventsscheduler.util.Formatters
 
 @Composable
@@ -65,6 +67,7 @@ fun TeamSettingsScreen(
     var showEditVenueDialog by remember { mutableStateOf(false) }
     var showSignOutConfirm by remember { mutableStateOf(false) }
     val statusColors = LocalStatusColors.current
+    val uiScale = LocalUiScale.current
 
     Box(
         modifier = modifier
@@ -74,15 +77,15 @@ fun TeamSettingsScreen(
     ) {
         LazyColumn(
             modifier = Modifier
-                .widthIn(max = 840.dp)
+                .widthIn(max = uiScale.dp(900.dp))
                 .fillMaxSize(),
             contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = 12.dp,
+                start = uiScale.dp(16.dp),
+                end = uiScale.dp(16.dp),
+                top = uiScale.dp(12.dp),
                 bottom = 96.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(uiScale.dp(14.dp))
         ) {
             item {
                 Row(
@@ -94,7 +97,7 @@ fun TeamSettingsScreen(
                         cornerRadius = 11.dp,
                         innerPadding = 3.dp
                     )
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(uiScale.dp(10.dp)))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "CGSO Office & Venue",
@@ -102,7 +105,7 @@ fun TeamSettingsScreen(
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
-                            text = "Venue profile, default private rates & authorized staff",
+                            text = "Appearance, display size, venue rates & staff",
                             style = MaterialTheme.typography.bodySmall,
                             color = statusColors.mutedText
                         )
@@ -112,22 +115,40 @@ fun TeamSettingsScreen(
                 }
             }
 
-            // Appearance (Light / Dark / System)
+            // Appearance & Display Size
             item {
                 SaaSCard {
                     Text(
-                        text = "Appearance",
+                        text = "Appearance & Theme",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Choose Light or Dark, or follow your phone's setting.",
+                        text = "Choose Light or Dark, or follow your device setting.",
                         style = MaterialTheme.typography.bodySmall,
                         color = statusColors.mutedText
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
                     ThemeModeSelector()
+
+                    Spacer(modifier = Modifier.height(uiScale.dp(16.dp)))
+                    HorizontalDivider(color = statusColors.cardBorder)
+                    Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
+
+                    Text(
+                        text = "Display & Element Size",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "Scale text, calendar dates, sidebar tabs, and buttons across the app.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = statusColors.mutedText
+                    )
+                    Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
+                    UiScaleSelector()
                 }
             }
 
@@ -140,7 +161,7 @@ fun TeamSettingsScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(46.dp)
+                                .size(uiScale.dp(46.dp))
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.primaryContainer),
                             contentAlignment = Alignment.Center
@@ -151,7 +172,7 @@ fun TeamSettingsScreen(
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Spacer(modifier = Modifier.width(uiScale.dp(12.dp)))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = currentMember.fullName,
@@ -167,9 +188,9 @@ fun TeamSettingsScreen(
                         MemberRoleBadge(role = currentMember.role)
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
                     HorizontalDivider(color = statusColors.cardBorder)
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
 
                     Text(
                         text = if (currentMember.canManage) {
@@ -181,19 +202,23 @@ fun TeamSettingsScreen(
                         color = statusColors.mutedText
                     )
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
 
                     OutlinedButton(
                         onClick = { showSignOutConfirm = true },
                         shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(
+                            horizontal = uiScale.dp(16.dp),
+                            vertical = uiScale.dp(10.dp)
+                        ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(
                             imageVector = AppIcons.Logout,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(uiScale.iconDp(18.dp))
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(uiScale.dp(8.dp)))
                         Text("Sign Out")
                     }
                 }
@@ -287,7 +312,7 @@ fun TeamSettingsScreen(
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(36.dp)
+                                        .size(uiScale.dp(36.dp))
                                         .clip(CircleShape)
                                         .background(MaterialTheme.colorScheme.surfaceVariant),
                                     contentAlignment = Alignment.Center
@@ -298,7 +323,7 @@ fun TeamSettingsScreen(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                Spacer(modifier = Modifier.width(10.dp))
+                                Spacer(modifier = Modifier.width(uiScale.dp(10.dp)))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = member.fullName,

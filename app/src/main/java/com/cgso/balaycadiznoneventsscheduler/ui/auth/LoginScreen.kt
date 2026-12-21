@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -51,6 +52,7 @@ import com.cgso.balaycadiznoneventsscheduler.ui.components.ThemeToggleButton
 import com.cgso.balaycadiznoneventsscheduler.ui.components.SaaSCard
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.BalayCadiznonEventsSchedulerTheme
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScale
 
 @Composable
 fun LoginScreen(
@@ -65,6 +67,7 @@ fun LoginScreen(
     modifier: Modifier = Modifier
 ) {
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    val uiScale = LocalUiScale.current
 
     Box(
         modifier = modifier
@@ -72,12 +75,12 @@ fun LoginScreen(
             .background(MaterialTheme.colorScheme.background)
             .systemBarsPadding()
             .imePadding()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = uiScale.dp(20.dp), vertical = uiScale.dp(16.dp)),
         contentAlignment = Alignment.Center
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 420.dp)
+                .widthIn(max = uiScale.dp(440.dp))
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -89,7 +92,7 @@ fun LoginScreen(
                 innerPadding = 8.dp
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
 
             Text(
                 text = "Balay Cadiznon",
@@ -97,7 +100,7 @@ fun LoginScreen(
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(4.dp)))
             Text(
                 text = "CGSO Events Scheduler & Payment Tracker",
                 style = MaterialTheme.typography.bodyMedium,
@@ -105,7 +108,7 @@ fun LoginScreen(
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(24.dp)))
 
             SaaSCard(contentPadding = 20) {
                 Text(
@@ -113,14 +116,14 @@ fun LoginScreen(
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(4.dp)))
                 Text(
                     text = "Sign in with your authorized CGSO office credentials.",
                     style = MaterialTheme.typography.bodySmall,
                     color = LocalStatusColors.current.mutedText
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(16.dp)))
 
                 OutlinedTextField(
                     value = email,
@@ -137,7 +140,7 @@ fun LoginScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
 
                 OutlinedTextField(
                     value = password,
@@ -168,7 +171,7 @@ fun LoginScreen(
                 )
 
                 if (!errorMessage.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
                     Surface(
                         shape = RoundedCornerShape(10.dp),
                         color = MaterialTheme.colorScheme.errorContainer,
@@ -178,12 +181,12 @@ fun LoginScreen(
                             text = errorMessage,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer,
-                            modifier = Modifier.padding(12.dp)
+                            modifier = Modifier.padding(uiScale.dp(12.dp))
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(18.dp)))
 
                 Button(
                     onClick = onSignIn,
@@ -191,11 +194,11 @@ fun LoginScreen(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
+                        .height(uiScale.dp(48.dp))
                 ) {
                     if (isSubmitting) {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(uiScale.iconDp(20.dp)),
                             strokeWidth = 2.dp,
                             color = MaterialTheme.colorScheme.onPrimary
                         )
@@ -207,7 +210,7 @@ fun LoginScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -221,7 +224,7 @@ fun LoginScreen(
                         text = "or",
                         style = MaterialTheme.typography.labelSmall,
                         color = LocalStatusColors.current.mutedText,
-                        modifier = Modifier.padding(horizontal = 12.dp)
+                        modifier = Modifier.padding(horizontal = uiScale.dp(12.dp))
                     )
                     HorizontalDivider(
                         modifier = Modifier.weight(1f),
@@ -229,7 +232,7 @@ fun LoginScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
 
                 OutlinedButton(
                     onClick = onGoogleSignIn,
@@ -237,12 +240,12 @@ fun LoginScreen(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
+                        .height(uiScale.dp(48.dp))
                 ) {
                     Surface(
                         shape = RoundedCornerShape(6.dp),
                         color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(uiScale.dp(22.dp))
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(
@@ -252,7 +255,7 @@ fun LoginScreen(
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(uiScale.dp(10.dp)))
                     Text(
                         text = "Continue with Google",
                         style = MaterialTheme.typography.labelLarge
@@ -260,7 +263,7 @@ fun LoginScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(16.dp)))
             Text(
                 text = "Restricted to authorized CGSO office staff (10-seat office portal).",
                 style = MaterialTheme.typography.bodySmall,
@@ -283,16 +286,17 @@ fun AccessRestrictedScreen(
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val uiScale = LocalUiScale.current
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .systemBarsPadding()
-            .padding(24.dp),
+            .padding(uiScale.dp(24.dp)),
         contentAlignment = Alignment.Center
     ) {
         SaaSCard(
-            modifier = Modifier.widthIn(max = 420.dp),
+            modifier = Modifier.widthIn(max = uiScale.dp(440.dp)),
             contentPadding = 24
         ) {
             Column(
@@ -302,35 +306,37 @@ fun AccessRestrictedScreen(
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = MaterialTheme.colorScheme.errorContainer,
-                    modifier = Modifier.size(52.dp)
+                    modifier = Modifier.size(uiScale.dp(52.dp))
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = AppIcons.Lock,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onErrorContainer,
-                            modifier = Modifier.size(26.dp)
+                            modifier = Modifier.size(uiScale.iconDp(26.dp))
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(16.dp)))
                 Text(
                     text = "Access Restricted",
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(8.dp)))
                 Text(
                     text = "The account \"$email\" is not listed as an active CGSO office member in Balay Cadiznon Events Scheduler. Please contact your CGSO administrator to activate your account.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = LocalStatusColors.current.mutedText,
                     textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(20.dp)))
                 OutlinedButton(
                     onClick = onSignOut,
                     shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = uiScale.dp(44.dp))
                 ) {
                     Text("Sign Out")
                 }
@@ -343,16 +349,17 @@ fun AccessRestrictedScreen(
 fun FirebaseSetupPendingScreen(
     modifier: Modifier = Modifier
 ) {
+    val uiScale = LocalUiScale.current
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .systemBarsPadding()
-            .padding(24.dp),
+            .padding(uiScale.dp(24.dp)),
         contentAlignment = Alignment.Center
     ) {
         SaaSCard(
-            modifier = Modifier.widthIn(max = 460.dp),
+            modifier = Modifier.widthIn(max = uiScale.dp(480.dp)),
             contentPadding = 24
         ) {
             Column(
@@ -364,21 +371,21 @@ fun FirebaseSetupPendingScreen(
                     cornerRadius = 18.dp,
                     innerPadding = 6.dp
                 )
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
                 Text(
                     text = "Firebase Setup Required",
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(8.dp)))
                 Text(
                     text = "Add app/google-services.json from your Firebase project (package: com.cgso.balaycadiznoneventsscheduler) and rebuild to enable CGSO sign-in and Cloud Firestore sync.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = LocalStatusColors.current.mutedText,
                     textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(12.dp)))
                 Text(
                     text = "firestore.rules & firebase.json are already configured in the project root.",
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),

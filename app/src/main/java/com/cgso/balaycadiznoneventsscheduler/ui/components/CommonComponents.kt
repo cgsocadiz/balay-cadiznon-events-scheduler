@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -54,6 +55,7 @@ import com.cgso.balaycadiznoneventsscheduler.data.model.EventCategory
 import com.cgso.balaycadiznoneventsscheduler.ui.schedule.NotificationTone
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.BalayCadiznonEventsSchedulerTheme
 import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalStatusColors
+import com.cgso.balaycadiznoneventsscheduler.ui.theme.LocalUiScale
 import com.cgso.balaycadiznoneventsscheduler.util.Formatters
 
 @Composable
@@ -63,9 +65,10 @@ fun CgsoLogoBadge(
     cornerRadius: Dp = 16.dp,
     innerPadding: Dp = 6.dp
 ) {
+    val uiScale = LocalUiScale.current
     Surface(
-        modifier = modifier.size(size),
-        shape = RoundedCornerShape(cornerRadius),
+        modifier = modifier.size(uiScale.dp(size)),
+        shape = RoundedCornerShape(uiScale.dp(cornerRadius)),
         color = Color.White,
         border = BorderStroke(1.dp, LocalStatusColors.current.cardBorder)
     ) {
@@ -75,7 +78,7 @@ fun CgsoLogoBadge(
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(uiScale.dp(innerPadding))
         )
     }
 }
@@ -87,8 +90,10 @@ fun SaaSCard(
     contentPadding: Int = 16,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val uiScale = LocalUiScale.current
     val border = BorderStroke(1.dp, LocalStatusColors.current.cardBorder)
     val shape = RoundedCornerShape(14.dp)
+    val resolvedPadding = uiScale.pad(contentPadding).dp
 
     if (onClick != null) {
         Surface(
@@ -99,7 +104,7 @@ fun SaaSCard(
             border = border
         ) {
             Column(
-                modifier = Modifier.padding(contentPadding.dp),
+                modifier = Modifier.padding(resolvedPadding),
                 content = content
             )
         }
@@ -111,7 +116,7 @@ fun SaaSCard(
             border = border
         ) {
             Column(
-                modifier = Modifier.padding(contentPadding.dp),
+                modifier = Modifier.padding(resolvedPadding),
                 content = content
             )
         }
@@ -126,6 +131,7 @@ fun SummaryMetricCard(
     valueColor: Color = MaterialTheme.colorScheme.onSurface,
     modifier: Modifier = Modifier
 ) {
+    val uiScale = LocalUiScale.current
     SaaSCard(modifier = modifier, contentPadding = 14) {
         Text(
             text = label,
@@ -134,7 +140,7 @@ fun SummaryMetricCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(6.dp)))
         Text(
             text = value,
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
@@ -143,7 +149,7 @@ fun SummaryMetricCard(
             overflow = TextOverflow.Ellipsis
         )
         if (!subtitle.isNullOrBlank()) {
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(2.dp)))
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
@@ -164,6 +170,7 @@ fun EventSummaryCard(
     showDate: Boolean = true,
     compactHorizontal: Boolean = false
 ) {
+    val uiScale = LocalUiScale.current
     val statusColors = LocalStatusColors.current
     val muted = statusColors.mutedText
     val timeText = if (showDate) {
@@ -186,19 +193,19 @@ fun EventSummaryCard(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(uiScale.dp(12.dp))
             ) {
                 Box(
                     modifier = Modifier
-                        .width(4.dp)
-                        .height(42.dp)
+                        .width(uiScale.dp(4.dp))
+                        .height(uiScale.dp(42.dp))
                         .clip(RoundedCornerShape(999.dp))
                         .background(accentColor)
                 )
 
                 Column(
                     modifier = Modifier.weight(1.35f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(uiScale.dp(4.dp))
                 ) {
                     Text(
                         text = event.title,
@@ -212,9 +219,9 @@ fun EventSummaryCard(
                             imageVector = AppIcons.Clock,
                             contentDescription = null,
                             tint = muted,
-                            modifier = Modifier.size(13.dp)
+                            modifier = Modifier.size(uiScale.iconDp(13.dp))
                         )
-                        Spacer(modifier = Modifier.width(5.dp))
+                        Spacer(modifier = Modifier.width(uiScale.dp(5.dp)))
                         Text(
                             text = timeText,
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
@@ -235,8 +242,8 @@ fun EventSummaryCard(
 
                 FlowRow(
                     modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(uiScale.dp(6.dp), Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(uiScale.dp(6.dp))
                 ) {
                     EventStatusBadge(status = event.status)
                     EventCategoryBadge(category = event.category)
@@ -250,7 +257,10 @@ fun EventSummaryCard(
                                 text = "${Formatters.formatPeso(event.amountPaid)} / ${Formatters.formatPeso(event.amountDue)}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                modifier = Modifier.padding(
+                                    horizontal = uiScale.dp(8.dp),
+                                    vertical = uiScale.dp(3.dp)
+                                )
                             )
                         }
                     }
@@ -263,7 +273,10 @@ fun EventSummaryCard(
                                 text = "OR# ${event.orNumber}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                modifier = Modifier.padding(
+                                    horizontal = uiScale.dp(8.dp),
+                                    vertical = uiScale.dp(3.dp)
+                                )
                             )
                         }
                     }
@@ -291,7 +304,7 @@ fun EventSummaryCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(2.dp)))
                 Text(
                     text = event.organizer,
                     style = MaterialTheme.typography.bodySmall,
@@ -300,20 +313,20 @@ fun EventSummaryCard(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(uiScale.dp(8.dp)))
             EventStatusBadge(status = event.status)
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 imageVector = AppIcons.Clock,
                 contentDescription = null,
                 tint = muted,
-                modifier = Modifier.size(15.dp)
+                modifier = Modifier.size(uiScale.iconDp(15.dp))
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(uiScale.dp(6.dp)))
             Text(
                 text = timeText,
                 style = MaterialTheme.typography.bodySmall,
@@ -323,11 +336,11 @@ fun EventSummaryCard(
             )
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(uiScale.dp(10.dp)))
 
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(uiScale.dp(6.dp)),
+            verticalArrangement = Arrangement.spacedBy(uiScale.dp(6.dp))
         ) {
             EventCategoryBadge(category = event.category)
             PaymentStatusBadge(paymentStatus = event.paymentStatus)
@@ -340,7 +353,10 @@ fun EventSummaryCard(
                         text = "${Formatters.formatPeso(event.amountPaid)} / ${Formatters.formatPeso(event.amountDue)}",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                        modifier = Modifier.padding(
+                            horizontal = uiScale.dp(9.dp),
+                            vertical = uiScale.dp(3.dp)
+                        )
                     )
                 }
             }
@@ -353,7 +369,10 @@ fun EventSummaryCard(
                         text = "OR# ${event.orNumber}",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                        modifier = Modifier.padding(
+                            horizontal = uiScale.dp(9.dp),
+                            vertical = uiScale.dp(3.dp)
+                        )
                     )
                 }
             }
@@ -369,6 +388,7 @@ fun EmptyStateCard(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null
 ) {
+    val uiScale = LocalUiScale.current
     SaaSCard(modifier = modifier, contentPadding = 24) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -379,17 +399,18 @@ fun EmptyStateCard(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(uiScale.dp(6.dp)))
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = LocalStatusColors.current.mutedText
             )
             if (!actionLabel.isNullOrBlank() && onAction != null) {
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(uiScale.dp(14.dp)))
                 OutlinedButton(
                     onClick = onAction,
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.heightIn(min = uiScale.dp(40.dp))
                 ) {
                     Text(actionLabel)
                 }
@@ -408,6 +429,7 @@ fun ConfirmModalDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val uiScale = LocalUiScale.current
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(16.dp),
@@ -430,6 +452,7 @@ fun ConfirmModalDialog(
             Button(
                 onClick = onConfirm,
                 shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.heightIn(min = uiScale.dp(40.dp)),
                 colors = if (isDestructive) {
                     ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
@@ -443,7 +466,10 @@ fun ConfirmModalDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.heightIn(min = uiScale.dp(40.dp))
+            ) {
                 Text(dismissLabel)
             }
         }
@@ -480,6 +506,7 @@ private fun AppFloatingToastCard(
     onAction: () -> Unit = {},
     onDismiss: () -> Unit = {}
 ) {
+    val uiScale = LocalUiScale.current
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
     val containerColor = when (tone) {
@@ -511,7 +538,7 @@ private fun AppFloatingToastCard(
     ) {
         Surface(
             modifier = Modifier
-                .widthIn(max = 520.dp)
+                .widthIn(max = uiScale.dp(540.dp))
                 .fillMaxWidth(),
             shape = RoundedCornerShape(14.dp),
             color = containerColor,
@@ -519,13 +546,16 @@ private fun AppFloatingToastCard(
             shadowElevation = 10.dp
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                modifier = Modifier.padding(
+                    horizontal = uiScale.dp(14.dp),
+                    vertical = uiScale.dp(12.dp)
+                ),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(uiScale.dp(12.dp))
             ) {
                 Box(
                     modifier = Modifier
-                        .size(30.dp)
+                        .size(uiScale.dp(30.dp))
                         .clip(CircleShape)
                         .background(badgeColor),
                     contentAlignment = Alignment.Center
@@ -534,7 +564,7 @@ private fun AppFloatingToastCard(
                         imageVector = icon,
                         contentDescription = null,
                         tint = Color.White,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(uiScale.iconDp(16.dp))
                     )
                 }
 
@@ -558,13 +588,13 @@ private fun AppFloatingToastCard(
                 if (withDismissAction) {
                     IconButton(
                         onClick = onDismiss,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(uiScale.dp(28.dp))
                     ) {
                         Icon(
                             imageVector = AppIcons.Close,
                             contentDescription = "Dismiss notification",
                             tint = Color.White.copy(alpha = 0.85f),
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(uiScale.iconDp(16.dp))
                         )
                     }
                 }

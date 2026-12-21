@@ -241,6 +241,20 @@ fun InAppUpdateDialog(
                     Spacer(modifier = Modifier.height(8.dp))
                 }
 
+                if (!errorMessage.isNullOrBlank() && !isDownloading) {
+                    OutlinedButton(
+                        onClick = {
+                            ApkDownloaderInstaller.openDownloadInBrowser(context, updateInfo.apkUrl)
+                                .onFailure { err -> errorMessage = err.message }
+                        },
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Open Download in Browser")
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
@@ -261,9 +275,13 @@ fun InAppUpdateDialog(
                                 scope.launch {
                                     isDownloading = true
                                     progress = null
+                                    val candidateUrls = updateInfo.candidateUrls()
+                                    val primaryUrl = candidateUrls.firstOrNull() ?: updateInfo.apkUrl
+                                    val fallbackUrls = candidateUrls.drop(1)
                                     val result = ApkDownloaderInstaller.downloadApk(
                                         context = context,
-                                        apkUrl = updateInfo.apkUrl,
+                                        apkUrl = primaryUrl,
+                                        fallbackUrls = fallbackUrls,
                                         versionCode = updateInfo.latestVersionCode,
                                         onProgress = { pct -> progress = pct }
                                     )
@@ -284,6 +302,7 @@ fun InAppUpdateDialog(
                             when {
                                 isDownloading -> "Downloading..."
                                 downloadedApk != null -> "Install Update"
+                                !errorMessage.isNullOrBlank() -> "Retry"
                                 else -> "Update Now"
                             }
                         )

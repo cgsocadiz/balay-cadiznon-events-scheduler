@@ -61,6 +61,7 @@ async function main() {
   const versionCode = Number.parseInt(process.env.VERSION_CODE || '', 10);
   const versionName = (process.env.VERSION_NAME || '').trim();
   const apkUrl = (process.env.APK_URL || '').trim();
+  const fallbackApkUrl = (process.env.FALLBACK_APK_URL || '').trim();
   const releaseNotes = (process.env.RELEASE_NOTES || 'Latest improvements and bug fixes.')
     .trim()
     .slice(0, 1500);
@@ -81,16 +82,19 @@ async function main() {
     sa.project_id
   )}/databases/(default)/documents/app_config/android_release`;
 
-  const firestoreBody = {
-    fields: {
-      latestVersionCode: { integerValue: String(versionCode) },
-      latestVersionName: { stringValue: versionName },
-      apkUrl: { stringValue: apkUrl },
-      releaseNotes: { stringValue: releaseNotes },
-      forceUpdate: { booleanValue: forceUpdate },
-      updatedAt: { timestampValue: new Date().toISOString() },
-    },
+  const fields = {
+    latestVersionCode: { integerValue: String(versionCode) },
+    latestVersionName: { stringValue: versionName },
+    apkUrl: { stringValue: apkUrl },
+    releaseNotes: { stringValue: releaseNotes },
+    forceUpdate: { booleanValue: forceUpdate },
+    updatedAt: { timestampValue: new Date().toISOString() },
   };
+  if (fallbackApkUrl.startsWith('https://')) {
+    fields.fallbackApkUrl = { stringValue: fallbackApkUrl };
+  }
+
+  const firestoreBody = { fields };
 
   const res = await fetch(docUrl, {
     method: 'PATCH',

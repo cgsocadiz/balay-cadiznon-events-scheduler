@@ -95,4 +95,25 @@ class EventBookingTest {
         assertFalse(sameVersion.isNewerThan(1L))
         assertFalse(insecureHttp.isNewerThan(1L))
     }
+
+    @Test
+    fun coveredDates_handlesMultiDayAndMidnightBoundary() {
+        val day1 = LocalDate.of(2026, 12, 21)
+        val day2 = LocalDate.of(2026, 12, 22)
+        val day3 = LocalDate.of(2026, 12, 23)
+
+        val multiDay = EventBooking(
+            startTime = Formatters.localDateTimeToTimestamp(day1, LocalTime.of(8, 0)),
+            endTime = Formatters.localDateTimeToTimestamp(day3, LocalTime.of(17, 0))
+        )
+        assertEquals(listOf(day1, day2, day3), multiDay.coveredDates())
+        assertTrue(multiDay.coversDate(day2))
+
+        val endsAtMidnight = EventBooking(
+            startTime = Formatters.localDateTimeToTimestamp(day1, LocalTime.of(18, 0)),
+            endTime = Formatters.localDateTimeToTimestamp(day2, LocalTime.MIDNIGHT)
+        )
+        assertEquals(listOf(day1), endsAtMidnight.coveredDates())
+        assertFalse(endsAtMidnight.coversDate(day2))
+    }
 }

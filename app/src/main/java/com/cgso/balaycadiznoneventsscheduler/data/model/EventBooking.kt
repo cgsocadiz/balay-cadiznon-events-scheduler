@@ -81,6 +81,38 @@ data class EventBooking(
     fun startLocalDate(zoneId: ZoneId = ZoneId.systemDefault()): LocalDate =
         startLocalDateTime(zoneId).toLocalDate()
 
+    fun endLocalDateInclusive(zoneId: ZoneId = ZoneId.systemDefault()): LocalDate {
+        val startDt = startLocalDateTime(zoneId)
+        val endDt = endLocalDateTime(zoneId)
+        val startDate = startDt.toLocalDate()
+        val endDate = endDt.toLocalDate()
+        return when {
+            endDate.isBefore(startDate) -> startDate
+            endDate.isAfter(startDate) && endDt.toLocalTime() == java.time.LocalTime.MIDNIGHT -> endDate.minusDays(1)
+            else -> endDate
+        }
+    }
+
+    fun coveredDates(zoneId: ZoneId = ZoneId.systemDefault()): List<LocalDate> {
+        val start = startLocalDate(zoneId)
+        val end = endLocalDateInclusive(zoneId)
+        val dates = mutableListOf<LocalDate>()
+        var cursor = start
+        var guard = 0
+        while (!cursor.isAfter(end) && guard < 62) {
+            dates.add(cursor)
+            cursor = cursor.plusDays(1)
+            guard++
+        }
+        return dates
+    }
+
+    fun coversDate(date: LocalDate, zoneId: ZoneId = ZoneId.systemDefault()): Boolean {
+        val start = startLocalDate(zoneId)
+        val end = endLocalDateInclusive(zoneId)
+        return !date.isBefore(start) && !date.isAfter(end)
+    }
+
     fun overlapsWith(otherStart: Timestamp, otherEnd: Timestamp): Boolean {
         if (status == EventStatus.CANCELLED) return false
         val startMs = startTime.toDate().time

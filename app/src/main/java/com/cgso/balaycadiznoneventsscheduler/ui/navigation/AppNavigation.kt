@@ -24,7 +24,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,10 +46,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.cgso.balaycadiznoneventsscheduler.data.model.OfficeMember
+import com.cgso.balaycadiznoneventsscheduler.ui.components.AppFloatingSnackbarHost
 import com.cgso.balaycadiznoneventsscheduler.ui.components.AppIcons
+import com.cgso.balaycadiznoneventsscheduler.ui.components.AppSnackbarVisuals
 import com.cgso.balaycadiznoneventsscheduler.ui.payments.PaymentsScreen
 import com.cgso.balaycadiznoneventsscheduler.ui.schedule.EventDetailScreen
 import com.cgso.balaycadiznoneventsscheduler.ui.schedule.EventFormScreen
+import com.cgso.balaycadiznoneventsscheduler.ui.schedule.NotificationTone
 import com.cgso.balaycadiznoneventsscheduler.ui.schedule.ScheduleScreen
 import com.cgso.balaycadiznoneventsscheduler.ui.schedule.ScheduleViewModel
 import com.cgso.balaycadiznoneventsscheduler.ui.team.TeamSettingsScreen
@@ -102,10 +105,20 @@ fun MainAppScaffold(
             dismissedVersionCode != availableUpdate.latestVersionCode
         )
 
-    LaunchedEffect(uiState.snackbarMessage) {
-        val message = uiState.snackbarMessage
-        if (!message.isNullOrBlank()) {
-            snackbarHostState.showSnackbar(message)
+    LaunchedEffect(uiState.notification) {
+        val notification = uiState.notification
+        if (notification != null && notification.message.isNotBlank()) {
+            snackbarHostState.showSnackbar(
+                AppSnackbarVisuals(
+                    message = notification.message,
+                    tone = notification.tone,
+                    duration = if (notification.tone == NotificationTone.ERROR) {
+                        SnackbarDuration.Long
+                    } else {
+                        SnackbarDuration.Short
+                    }
+                )
+            )
             scheduleViewModel.clearSnackbar()
         }
     }
@@ -129,7 +142,7 @@ fun MainAppScaffold(
 
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            snackbarHost = { AppFloatingSnackbarHost(hostState = snackbarHostState) },
             bottomBar = {
                 if (isTopLevelRoute && !useNavRail) {
                     androidx.compose.foundation.layout.Column {

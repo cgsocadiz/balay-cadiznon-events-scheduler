@@ -33,6 +33,17 @@ enum class PaymentFilter(val label: String) {
     EXEMPT_OR_WAIVED("Exempt / Waived")
 }
 
+enum class NotificationTone {
+    INFO,
+    SUCCESS,
+    ERROR
+}
+
+data class AppNotification(
+    val message: String,
+    val tone: NotificationTone = NotificationTone.INFO
+)
+
 data class ScheduleUiState(
     val isLoading: Boolean = true,
     val events: List<EventBooking> = emptyList(),
@@ -45,20 +56,28 @@ data class ScheduleUiState(
     val paymentFilter: PaymentFilter = PaymentFilter.ALL,
     val isMutating: Boolean = false,
     val errorMessage: String? = null,
-    val snackbarMessage: String? = null,
+    val notification: AppNotification? = null,
     val latestRelease: AppUpdateInfo? = null
 ) {
     val primaryVenue: Venue
         get() = venues.firstOrNull { it.id == Venue.DEFAULT_VENUE_ID } ?: venues.firstOrNull() ?: Venue.Default
 
     val eventsByDate: Map<LocalDate, List<EventBooking>>
-        get() = events
-            .filter { it.status != EventStatus.CANCELLED }
-            .groupBy { it.startLocalDate() }
+        get() {
+            val map = mutableMapOf<LocalDate, MutableList<EventBooking>>()
+            events.asSequence()
+                .filter { it.status != EventStatus.CANCELLED }
+                .forEach { event ->
+                    event.coveredDates().forEach { date ->
+                        map.getOrPut(date) { mutableListOf() }.add(event)
+                    }
+                }
+            return map
+        }
 
     val filteredScheduleEvents: List<EventBooking>
         get() = events.filter { event ->
-            val matchesDate = selectedDate == null || event.startLocalDate() == selectedDate
+            val matchesDate = selectedDate == null || event.coversDate(selectedDate)
             val matchesCategory = categoryFilter == null || event.category == categoryFilter
             val matchesStatus = statusFilter == null || event.status == statusFilter
             val query = searchQuery.trim().lowercase()
@@ -234,7 +253,7 @@ class ScheduleViewModel(
     }
 
     fun clearSnackbar() {
-        _uiState.update { it.copy(snackbarMessage = null) }
+        _uiState.update { it.copy(notification = null) }
     }
 
     fun findConflictingEvents(
@@ -266,7 +285,10 @@ class ScheduleViewModel(
                 _uiState.update {
                     it.copy(
                         isMutating = false,
-                        snackbarMessage = if (event.id.isBlank()) "Event scheduled." else "Event updated."
+                        notification = AppNotification(
+                            message = if (event.id.isBlank()) "Event scheduled successfully." else "Event updated successfully.",
+                            tone = NotificationTone.SUCCESS
+                        )
                     )
                 }
                 onSuccess(savedId)
@@ -274,7 +296,10 @@ class ScheduleViewModel(
                 _uiState.update {
                     it.copy(
                         isMutating = false,
-                        snackbarMessage = error.message ?: "Failed to save event."
+                        notification = AppNotification(
+                            message = error.message ?: "Failed to save event.",
+                            tone = NotificationTone.ERROR
+                        )
                     )
                 }
             }
@@ -289,7 +314,10 @@ class ScheduleViewModel(
                     _uiState.update {
                         it.copy(
                             isMutating = false,
-                            snackbarMessage = "Status updated to ${newStatus.label}."
+                            notification = AppNotification(
+                                message = "Status updated to ${newStatus.label}.",
+                                tone = NotificationTone.SUCCESS
+                            )
                         )
                     }
                 }
@@ -297,7 +325,10 @@ class ScheduleViewModel(
                     _uiState.update {
                         it.copy(
                             isMutating = false,
-                            snackbarMessage = error.message ?: "Failed to update status."
+                            notification = AppNotification(
+                                message = error.message ?: "Failed to update status.",
+                                tone = NotificationTone.ERROR
+                            )
                         )
                     }
                 }
@@ -326,7 +357,10 @@ class ScheduleViewModel(
                 _uiState.update {
                     it.copy(
                         isMutating = false,
-                        snackbarMessage = "Payment details recorded."
+                        notification = AppNotification(
+                            message = "Payment details recorded.",
+                            tone = NotificationTone.SUCCESS
+                        )
                     )
                 }
                 onSuccess()
@@ -334,7 +368,10 @@ class ScheduleViewModel(
                 _uiState.update {
                     it.copy(
                         isMutating = false,
-                        snackbarMessage = error.message ?: "Failed to update payment."
+                        notification = AppNotification(
+                            message = error.message ?: "Failed to update payment.",
+                            tone = NotificationTone.ERROR
+                        )
                     )
                 }
             }
@@ -349,7 +386,10 @@ class ScheduleViewModel(
                     _uiState.update {
                         it.copy(
                             isMutating = false,
-                            snackbarMessage = "Event deleted."
+                            notification = AppNotification(
+                                message = "Event deleted.",
+                                tone = NotificationTone.SUCCESS
+                            )
                         )
                     }
                     onSuccess()
@@ -358,7 +398,10 @@ class ScheduleViewModel(
                     _uiState.update {
                         it.copy(
                             isMutating = false,
-                            snackbarMessage = error.message ?: "Failed to delete event."
+                            notification = AppNotification(
+                                message = error.message ?: "Failed to delete event.",
+                                tone = NotificationTone.ERROR
+                            )
                         )
                     }
                 }
@@ -373,7 +416,10 @@ class ScheduleViewModel(
                     _uiState.update {
                         it.copy(
                             isMutating = false,
-                            snackbarMessage = "Venue settings saved."
+                            notification = AppNotification(
+                                message = "Venue settings saved.",
+                                tone = NotificationTone.SUCCESS
+                            )
                         )
                     }
                     onSuccess()
@@ -382,7 +428,10 @@ class ScheduleViewModel(
                     _uiState.update {
                         it.copy(
                             isMutating = false,
-                            snackbarMessage = error.message ?: "Failed to save venue settings."
+                            notification = AppNotification(
+                                message = error.message ?: "Failed to save venue settings.",
+                                tone = NotificationTone.ERROR
+                            )
                         )
                     }
                 }
@@ -397,7 +446,10 @@ class ScheduleViewModel(
                     _uiState.update {
                         it.copy(
                             isMutating = false,
-                            snackbarMessage = "Published update v${updateInfo.latestVersionName} to CGSO team."
+                            notification = AppNotification(
+                                message = "Published update v${updateInfo.latestVersionName} to CGSO team.",
+                                tone = NotificationTone.SUCCESS
+                            )
                         )
                     }
                     onSuccess()
@@ -406,7 +458,10 @@ class ScheduleViewModel(
                     _uiState.update {
                         it.copy(
                             isMutating = false,
-                            snackbarMessage = error.message ?: "Failed to publish update."
+                            notification = AppNotification(
+                                message = error.message ?: "Failed to publish update.",
+                                tone = NotificationTone.ERROR
+                            )
                         )
                     }
                 }

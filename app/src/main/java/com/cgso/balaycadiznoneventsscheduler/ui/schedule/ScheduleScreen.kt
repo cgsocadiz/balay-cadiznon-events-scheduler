@@ -1,5 +1,6 @@
 package com.cgso.balaycadiznoneventsscheduler.ui.schedule
 
+import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -44,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -119,11 +121,9 @@ fun ScheduleScreen(
                         selectedMonth = uiState.selectedMonth,
                         selectedDate = uiState.selectedDate,
                         eventsByDate = uiState.eventsByDate,
-                        canManage = currentMember.canManage,
                         onSelectDate = onSelectDate,
                         onChangeMonth = onChangeMonth,
-                        onResetToToday = onResetToToday,
-                        onCreateEventForDate = onCreateEventClick
+                        onResetToToday = onResetToToday
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                 }
@@ -176,11 +176,9 @@ fun ScheduleScreen(
                         selectedMonth = uiState.selectedMonth,
                         selectedDate = uiState.selectedDate,
                         eventsByDate = uiState.eventsByDate,
-                        canManage = currentMember.canManage,
                         onSelectDate = onSelectDate,
                         onChangeMonth = onChangeMonth,
-                        onResetToToday = onResetToToday,
-                        onCreateEventForDate = onCreateEventClick
+                        onResetToToday = onResetToToday
                     )
                 }
                 item {
@@ -397,11 +395,9 @@ private fun MonthCalendarCard(
     selectedMonth: YearMonth,
     selectedDate: LocalDate?,
     eventsByDate: Map<LocalDate, List<EventBooking>>,
-    canManage: Boolean,
     onSelectDate: (LocalDate?) -> Unit,
     onChangeMonth: (Long) -> Unit,
-    onResetToToday: () -> Unit,
-    onCreateEventForDate: () -> Unit
+    onResetToToday: () -> Unit
 ) {
     val today = LocalDate.now()
     val statusColors = LocalStatusColors.current
@@ -591,74 +587,6 @@ private fun MonthCalendarCard(
             }
         }
 
-        // Selected Date Details Strip
-        if (selectedDate != null) {
-            val selectedDayEvents = eventsByDate[selectedDate].orEmpty()
-            val govCount = selectedDayEvents.count { it.category == EventCategory.GOVERNMENT }
-            val privCount = selectedDayEvents.count { it.category == EventCategory.PRIVATE }
-
-            Spacer(modifier = Modifier.height(10.dp))
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = Formatters.formatFullDate(selectedDate),
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        val summaryLine = if (selectedDayEvents.isEmpty()) {
-                            "Available • No bookings on this date"
-                        } else {
-                            val parts = buildList {
-                                if (govCount > 0) add("$govCount Gov")
-                                if (privCount > 0) add("$privCount Private")
-                            }.joinToString(", ")
-                            val first = selectedDayEvents.first()
-                            "${selectedDayEvents.size} booking${if (selectedDayEvents.size == 1) "" else "s"} ($parts) • ${first.title}"
-                        }
-                        Text(
-                            text = summaryLine,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = statusColors.mutedText,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    if (canManage) {
-                        Spacer(modifier = Modifier.width(8.dp))
-                        OutlinedButton(
-                            onClick = onCreateEventForDate,
-                            shape = RoundedCornerShape(9.dp),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                        ) {
-                            Icon(
-                                imageVector = AppIcons.Add,
-                                contentDescription = null,
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "Book",
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
         Spacer(modifier = Modifier.height(8.dp))
         HorizontalDivider(color = statusColors.cardBorder.copy(alpha = 0.7f))
         Spacer(modifier = Modifier.height(6.dp))
@@ -692,20 +620,27 @@ private fun CalendarDayCell(
     modifier: Modifier = Modifier
 ) {
     val statusColors = LocalStatusColors.current
+    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val hasEvents = dayEvents.isNotEmpty()
     val hasTentative = dayEvents.any { it.status == EventStatus.TENTATIVE }
 
     val cellBackground = when {
         isSelected -> MaterialTheme.colorScheme.primary
-        isToday -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-        hasEvents -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
-        else -> MaterialTheme.colorScheme.surface
+        isToday -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDark) 0.55f else 0.65f)
+        hasEvents -> if (isDark) Color(0xFF1E293B) else Color(0xFFEFF6FF).copy(alpha = 0.55f)
+        else -> if (isDark) Color(0xFF162032) else Color(0xFFF8FAFC)
     }
     val cellBorderColor = when {
-        isSelected -> MaterialTheme.colorScheme.primary
-        isToday -> MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
-        hasEvents -> statusColors.cardBorder
-        else -> statusColors.cardBorder.copy(alpha = 0.45f)
+        isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+        isToday -> MaterialTheme.colorScheme.primary
+        hasEvents -> if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+        else -> if (isDark) Color(0xFF3B4D6B) else Color(0xFFCBD5E1)
+    }
+    val cellBorderWidth = when {
+        isSelected -> 2.dp
+        isToday -> 1.75.dp
+        hasEvents -> 1.25.dp
+        else -> 1.dp
     }
 
     Column(
@@ -714,7 +649,7 @@ private fun CalendarDayCell(
             .clip(RoundedCornerShape(10.dp))
             .background(cellBackground)
             .border(
-                width = if (isToday && !isSelected) 1.5.dp else 1.dp,
+                width = cellBorderWidth,
                 color = cellBorderColor,
                 shape = RoundedCornerShape(10.dp)
             )
@@ -994,7 +929,8 @@ private fun ScheduleSearchAndFilters(
     }
 }
 
-@Preview(name = "Tablet Landscape", widthDp = 1280, heightDp = 800, showBackground = true)
+@Preview(name = "Tablet Landscape Light", widthDp = 1280, heightDp = 800, showBackground = true)
+@Preview(name = "Tablet Landscape Dark", widthDp = 1280, heightDp = 800, showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Preview(name = "Tablet Portrait", widthDp = 800, heightDp = 1280, showBackground = true)
 @Preview(name = "Phone", widthDp = 411, heightDp = 891, showBackground = true)
 @Composable
